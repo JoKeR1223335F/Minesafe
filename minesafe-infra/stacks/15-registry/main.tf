@@ -1,5 +1,5 @@
 locals {
-  apps = ["shp-iot", "shp-api", "shp-data", "shp-ai", "shp-web"]
+  apps = ["shp-iot", "shp-api", "shp-data", "shp-ai", "shp-web", "shp-sim"]
 }
 
 # Un repositorio por Deployment. Etiquetas inmutables: cada version se sube con una etiqueta nueva.
