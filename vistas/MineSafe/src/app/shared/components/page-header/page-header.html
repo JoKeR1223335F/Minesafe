@@ -1,0 +1,37 @@
+<header class="mb-6">
+  <nav *ngIf="breadcrumbs?.length" aria-label="Ruta de navegación" class="mb-3">
+    <ol class="flex flex-wrap items-center gap-2 text-xs text-muted">
+      <li *ngFor="let item of breadcrumbs; let last = last" class="flex items-center gap-2">
+        <span *ngIf="!last" aria-hidden="true">/</span>
+
+        <a
+          *ngIf="item.url && !last; else currentCrumb"
+          [routerLink]="item.url"
+          class="hover:text-[var(--color-text)]"
+        >
+          {{ item.label }}
+        </a>
+
+        <ng-template #currentCrumb>
+          <span [class.font-semibold]="last">{{ item.label }}</span>
+        </ng-template>
+      </li>
+    </ol>
+  </nav>
+
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div class="min-w-0">
+      <h1 class="text-2xl font-bold tracking-tight text-[var(--color-text)]">
+        {{ title }}
+      </h1>
+
+      <p *ngIf="description" class="mt-2 max-w-3xl text-sm leading-6 text-muted">
+        {{ description }}
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <ng-content select="[page-actions]"></ng-content>
+    </div>
+  </div>
+</header>

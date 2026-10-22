@@ -1,0 +1,30 @@
+<nav aria-label="Ruta de navegación" class="mb-4">
+  <ol class="flex flex-wrap items-center gap-2 text-sm">
+    <li>
+      <a routerLink="/" class="text-muted transition hover:text-[var(--color-text)]"> Inicio </a>
+    </li>
+
+    <li *ngFor="let item of items; let last = last" class="flex items-center gap-2">
+      <span class="text-muted" aria-hidden="true">/</span>
+
+      <a
+        *ngIf="!last && item.url; else breadcrumbLabel"
+        [routerLink]="item.url"
+        class="text-muted transition hover:text-[var(--color-text)]"
+      >
+        {{ item.label }}
+      </a>
+
+      <ng-template #breadcrumbLabel>
+        <span
+          [attr.aria-current]="last ? 'page' : null"
+          [class.font-semibold]="last"
+          [class.text-[var(--color-text)]]="last"
+          [class.text-muted]="!last"
+        >
+          {{ item.label }}
+        </span>
+      </ng-template>
+    </li>
+  </ol>
+</nav>

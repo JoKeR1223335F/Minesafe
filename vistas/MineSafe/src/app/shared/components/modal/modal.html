@@ -1,0 +1,42 @@
+<div
+  *ngIf="open"
+  class="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
+  (click)="close.emit()"
+>
+  <section
+    class="flex max-h-[90vh] w-full flex-col overflow-hidden rounded-xl border border-[var(--color-divider)] bg-white shadow-2xl"
+    [style.maxWidth]="size || '560px'"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-labelledby]="'modal-title'"
+    (click)="$event.stopPropagation()"
+  >
+    <header
+      class="flex items-center justify-between gap-4 border-b border-[var(--color-divider)] p-5"
+    >
+      <h2 id="modal-title" class="text-lg font-bold">
+        {{ title }}
+      </h2>
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        aria-label="Cerrar ventana"
+        (click)="close.emit()"
+      >
+        ×
+      </button>
+    </header>
+
+    <div class="overflow-y-auto p-5">
+      <ng-content></ng-content>
+    </div>
+
+    <footer
+      *ngIf="showFooter"
+      class="flex flex-wrap justify-end gap-2 border-t border-[var(--color-divider)] p-4"
+    >
+      <ng-content select="[modal-footer]"></ng-content>
+    </footer>
+  </section>
+</div>

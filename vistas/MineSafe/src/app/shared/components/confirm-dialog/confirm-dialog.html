@@ -1,0 +1,57 @@
+@if (open()) {
+  <div
+    class="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 p-4"
+    role="presentation"
+  >
+    <section
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="confirm-title"
+      aria-describedby="confirm-description"
+      class="w-full max-w-md rounded-xl border border-[var(--color-divider)] bg-white p-5 shadow-2xl"
+    >
+      <div class="mb-4 flex items-start gap-3">
+        <div
+          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-800"
+          aria-hidden="true"
+        >
+          !
+        </div>
+
+        <div class="min-w-0">
+          <h2 id="confirm-title" class="text-lg font-bold">
+            {{ title() || 'Confirmar acción' }}
+          </h2>
+
+          <p id="confirm-description" class="mt-2 text-sm leading-6 text-muted">
+            {{ message() }}
+          </p>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 border-t border-[var(--color-divider)] pt-4">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          [disabled]="loading()"
+          (click)="cancel.emit()"
+        >
+          {{ cancelText() || 'Cancelar' }}
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="loading()"
+          (click)="confirm.emit()"
+        >
+          @if (loading()) {
+            Procesando…
+          } @else {
+            {{ confirmText() || 'Confirmar' }}
+          }
+        </button>
+      </div>
+    </section>
+  </div>
+}

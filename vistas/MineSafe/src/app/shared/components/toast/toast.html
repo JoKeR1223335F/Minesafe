@@ -1,0 +1,35 @@
+@if (visible()) {
+  <div
+    class="fixed right-4 top-4 z-[120] flex w-[calc(100%-2rem)] max-w-sm items-start gap-3 rounded-xl border bg-white p-4 shadow-xl"
+    [class]="borderClass()"
+    role="status"
+    aria-live="polite"
+  >
+    <span
+      class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-bold"
+      [class]="iconClass()"
+      aria-hidden="true"
+    >
+      {{ icon() }}
+    </span>
+
+    <div class="min-w-0 flex-1">
+      <p class="text-sm font-bold">
+        {{ title() || defaultTitle() }}
+      </p>
+
+      <p class="mt-1 text-sm leading-5 text-muted">
+        {{ message() }}
+      </p>
+    </div>
+
+    <button
+      type="button"
+      class="rounded p-1 text-muted hover:bg-[var(--color-neutral-100)]"
+      aria-label="Cerrar notificación"
+      (click)="dismiss.emit()"
+    >
+      ×
+    </button>
+  </div>
+}

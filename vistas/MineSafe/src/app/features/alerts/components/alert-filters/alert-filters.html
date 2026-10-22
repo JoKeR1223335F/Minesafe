@@ -1,0 +1,103 @@
+<section class="rounded-xl border border-slate-200 bg-white p-4">
+  <div class="mb-4 flex items-center justify-between gap-3">
+    <div>
+      <h2 class="font-semibold text-slate-900">Filtrar alertas</h2>
+      <p class="mt-1 text-sm text-slate-500">Busca eventos por tipo, prioridad o estado.</p>
+    </div>
+
+    <button
+      type="button"
+      class="shrink-0 text-sm font-medium text-blue-700 hover:text-blue-900"
+      (click)="clear()"
+    >
+      Limpiar filtros
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <!-- Búsqueda -->
+    <div>
+      <label for="alert-search" class="mb-1.5 block text-sm font-medium text-slate-700">
+        Buscar
+      </label>
+
+      <div class="relative">
+        <span
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400"
+        >
+          ⌕
+        </span>
+
+        <input
+          id="alert-search"
+          type="search"
+          class="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 text-sm outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+          placeholder="ID, trabajador, zona..."
+          [value]="filters().q"
+          (input)="setQuery($any($event.target).value)"
+        />
+      </div>
+    </div>
+
+    <!-- Prioridad -->
+    <div>
+      <label for="alert-priority" class="mb-1.5 block text-sm font-medium text-slate-700">
+        Prioridad
+      </label>
+
+      <select
+        id="alert-priority"
+        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        [value]="filters().prio"
+        (change)="setPriority($any($event.target).value)"
+      >
+        @for (priority of priorities; track priority.value) {
+          <option [value]="priority.value">
+            {{ priority.label }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <!-- Estado -->
+    <div>
+      <label for="alert-status" class="mb-1.5 block text-sm font-medium text-slate-700">
+        Estado
+      </label>
+
+      <select
+        id="alert-status"
+        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        [value]="filters().status"
+        (change)="setStatus($any($event.target).value)"
+      >
+        @for (status of statuses; track status.value) {
+          <option [value]="status.value">
+            {{ status.label }}
+          </option>
+        }
+      </select>
+    </div>
+
+    <!-- Tipo -->
+    <div>
+      <label for="alert-type" class="mb-1.5 block text-sm font-medium text-slate-700">
+        Tipo de evento
+      </label>
+
+      <select
+        id="alert-type"
+        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+        [value]="filters().type"
+        (change)="setType($any($event.target).value)"
+      >
+        @for (type of types; track type.value) {
+          <option [value]="type.value">
+            {{ type.label }}
+          </option>
+        }
+      </select>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,23 @@
+<span
+  class="tag inline-flex items-center gap-1.5"
+  [class.bg-red-100]="status() === 'Nueva' || status() === 'Crítico' || status() === 'Offline'"
+  [class.text-red-800]="status() === 'Nueva' || status() === 'Crítico' || status() === 'Offline'"
+  [class.bg-amber-100]="
+    status() === 'Reconocida' || status() === 'Advertencia' || status() === 'En mantenimiento'
+  "
+  [class.text-amber-800]="
+    status() === 'Reconocida' || status() === 'Advertencia' || status() === 'En mantenimiento'
+  "
+  [class.bg-blue-100]="status() === 'En atención' || status() === 'En progreso'"
+  [class.text-blue-800]="status() === 'En atención' || status() === 'En progreso'"
+  [class.bg-emerald-100]="status() === 'Resuelta' || status() === 'Online' || status() === 'Activo'"
+  [class.text-emerald-800]="
+    status() === 'Resuelta' || status() === 'Online' || status() === 'Activo'
+  "
+  [class.bg-slate-100]="status() === 'Inactivo' || status() === 'Desconocido' || !status()"
+  [class.text-slate-700]="status() === 'Inactivo' || status() === 'Desconocido' || !status()"
+>
+  <span class="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true"></span>
+
+  {{ status() || 'Desconocido' }}
+</span>

@@ -1,0 +1,33 @@
+<label class="block w-full">
+  <span *ngIf="label" class="mb-1.5 block text-sm font-medium">
+    {{ label }}
+  </span>
+
+  <div class="relative">
+    <span
+      class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+      aria-hidden="true"
+    >
+      ⌕
+    </span>
+
+    <input
+      class="input w-full pl-9"
+      type="search"
+      [value]="value"
+      [placeholder]="placeholder || 'Buscar…'"
+      [attr.aria-label]="label || placeholder || 'Buscar'"
+      (input)="valueChange.emit($any($event.target).value)"
+    />
+
+    <button
+      *ngIf="value"
+      type="button"
+      class="absolute right-2 top-1/2 -translate-y-1/2 rounded px-2 py-1 text-muted hover:bg-[var(--color-neutral-100)]"
+      aria-label="Limpiar búsqueda"
+      (click)="valueChange.emit('')"
+    >
+      ×
+    </button>
+  </div>
+</label>
