@@ -1,0 +1,25 @@
+# Levanta el broker y un suscriptor que imprime lo que publica el wearable.
+# IMPORTANTE: el contenedor de Velxio debe estar en la MISMA red docker (minesafe-net).
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: mosquitto
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    networks: [minesafe-net]
+    restart: unless-stopped
+
+  subscriber:
+    image: eclipse-mosquitto:2
+    container_name: minesafe-subscriber
+    depends_on: [mosquitto]
+    command: >
+      mosquitto_sub -h mosquitto -t "shp/mina/wearable/#" -v
+    networks: [minesafe-net]
+    restart: unless-stopped
+
+networks:
+  minesafe-net:
+    name: minesafe-net

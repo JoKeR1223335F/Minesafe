@@ -1,0 +1,863 @@
+{
+  "format": "velxio-project",
+  "version": 1,
+  "exportedAt": "2026-10-22T03:30:00.000Z",
+  "name": "minesafe-p4-deficiencia-o2",
+  "boards": [
+    {
+      "id": "esp32",
+      "name": "ESP32 DevKit V1",
+      "boardKind": "esp32",
+      "x": 80.37022736341949,
+      "y": -643.2151269460616,
+      "activeFileGroupId": "group-esp32",
+      "languageMode": "arduino",
+      "serialBaudRate": 0
+    }
+  ],
+  "fileGroups": {
+    "group-esp32": [
+      {
+        "name": "sketch.ino",
+        "content": "/*\n  MineSafe Cloud - Wearable multigas emulado (ESP32 en Velxio)\n  PERFIL 4: Deficiencia de oxigeno (aire viciado / blackdamp)\n\n  Labor cerrada o mal ventilada: el oxigeno cae y el CO2 sube (aire viciado, sin olor ni alarma de gas toxico).\n  Peligro silencioso: asfixia sin que el trabajador lo note.\n\n  En este perfil los gases NO se leen de los potenciometros: evolucionan solos\n  segun la curva KFS[] (interpolacion lineal entre puntos). Los potenciometros\n  del circuito quedan sin uso. LEDs y buzzer siguen funcionando:\n    LED verde GPIO14 = normal   LED rojo GPIO13 = alerta (parpadea=warning, fijo=critical)\n    LED azul  GPIO12 = red/MQTT Buzzer GPIO23   = alarma sonora\n\n  Publica el mismo JSON del wearable real en: shp/mina/wearable/<DEVICE_ID>\n  Umbrales REFERENCIALES (validar con DS 024-2016-EM).\n*/\n#include <Arduino.h>\n#include <WiFi.h>\n#include <math.h>\n#include \"esp_log.h\"\n#include \"mqtt_client.h\"   // cliente MQTT nativo de ESP-IDF\n#include <time.h>\n\n// ======================= PERFIL =======================\nconst char* DEVICE_ID = \"716a3b8c-a0d1-584f-a511-cc6e43c1a221\";\nconst char* WORKER_ID = \"30838045-40ba-58bc-ba00-3aabd11fbfb8\";\nconst char* ZONE      = \"Labor-Abandonada-4\";\nconst double LATITUDE  = -15.350921;\nconst double LONGITUDE = -75.150232;\nconst char* MQTT_CLIENT_ID = \"minesafe-p4-716a3b8c\";\n\nconst float TIME_SCALE   = 1.0f;   // 1 = tiempo real; 2 = la curva avanza al doble de velocidad\nconst bool  LOOP_SCENARIO = true;  // repetir el escenario al terminar\nconst float HOLD_S       = 30.0f;  // pausa en el valor final antes de repetir\n\nstruct KF { float t, o2, co, h2s, lel, co2, no2, temp; };   // t en segundos\nconst KF KFS[] = {\n  //  t     O2%   CO    H2S   LEL   CO2     NO2   temp\n  {    0,  20.9,   3.0,   0.4,   0.0,   420.0,  0.02,  26.4},\n  {   60,  20.4,   3.0,   0.4,   0.0,  1500.0,  0.02,  26.5},\n  {  120,  19.8,   3.0,   0.4,   0.0,  3500.0,  0.02,  26.7},\n  {  170,  19.4,   3.0,   0.4,   0.0,  5200.0,  0.02,  26.8},\n  {  220,  18.6,   3.0,   0.4,   0.0,  8500.0,  0.02,  26.9},\n  {  260,  17.8,   3.0,   0.4,   0.0, 11500.0,  0.02,  27.0},\n  {  300,  16.5,   3.0,   0.4,   0.0, 15000.0,  0.02,  27.1}\n};\nconst int NKF = sizeof(KFS) / sizeof(KFS[0]);\nfloat battery = 78.0f;\n\n// ======================= RED =======================\nconst char* WIFI_SSID = \"Velxio-GUEST\";     // AP abierto del emulador\n// Nombre del contenedor/alias Mosquitto en la red docker. Si no resuelve, pon su IP.\nconst char* MQTT_HOST = \"mosquitto\";\nconst uint16_t MQTT_PORT = 1883;\n\nesp_mqtt_client_handle_t mqttClient = nullptr;\nvolatile bool mqttConnected = false;\nbool mqttStarted = false;\n\nconst unsigned long PUBLISH_MS = 10000;   // el wearable real envia cada 10 s\nconst unsigned long SAMPLE_MS  = 500;\nconst unsigned long MIN_GAP_MS = 2000;    // minimo entre envios por cambio de estado\nconst time_t BASE_EPOCH = 1792636200;     // respaldo si no hay NTP\n\nconst int LED_OK = 14, LED_ALERT = 13, LED_NET = 12, BUZZER = 23;\nconst float O2_MAX = 25.0f, CO_MAX = 100.0f, H2S_MAX = 50.0f, LEL_MAX = 100.0f, CO2_MAX = 15000.0f, NO2_MAX = 10.0f;\n\n// ======================= ESTADO =======================\nstruct Reading { float o2, co, h2s, lel, co2, no2; };\nReading cur = {20.9f, 0, 0, 0, 420, 0};\nfloat temperature = 26.4f;\nint heartRate = 82;\nint level = 0;                 // 0 ok, 1 warning, 2 critical\nint lastPublishedLevel = 0;\nunsigned long lastSample = 0, lastPublish = 0, lastWifiTry = 0, lastBeep = 0, scenarioStart = 0;\nbool blinkState = false;\nconst char* LEVEL_NAME[] = {\"ok\", \"warning\", \"critical\"};\n\n// ======================= ESCENARIO =======================\nfloat jitter(float value, float amp, float lo, float hi) {\n  float v = value + (random(-100, 101) / 100.0f) * amp;\n  if (v < lo) v = lo;\n  if (v > hi) v = hi;\n  return v;\n}\n\nfloat scenarioTime() {\n  float last = KFS[NKF - 1].t;\n  float t = (millis() - scenarioStart) / 1000.0f * TIME_SCALE;\n  if (LOOP_SCENARIO) t = fmodf(t, last + HOLD_S);\n  return t > last ? last : t;\n}\n\nKF sampleAt(float t) {\n  if (t >= KFS[NKF - 1].t) return KFS[NKF - 1];\n  int i = 0;\n  while (i < NKF - 2 && t >= KFS[i + 1].t) i++;\n  const KF& a = KFS[i];\n  const KF& b = KFS[i + 1];\n  float f = (t - a.t) / (b.t - a.t);\n  KF r;\n  r.t = t;\n  r.o2 = a.o2 + (b.o2 - a.o2) * f;\n  r.co = a.co + (b.co - a.co) * f;\n  r.h2s = a.h2s + (b.h2s - a.h2s) * f;\n  r.lel = a.lel + (b.lel - a.lel) * f;\n  r.co2 = a.co2 + (b.co2 - a.co2) * f;\n  r.no2 = a.no2 + (b.no2 - a.no2) * f;\n  r.temp = a.temp + (b.temp - a.temp) * f;\n  return r;\n}\n\nvoid readSensors() {\n  KF s = sampleAt(scenarioTime());\n  cur.o2  = jitter(s.o2,  0.02f, 0, O2_MAX);\n  cur.co  = jitter(s.co,  0.10f, 0, CO_MAX);\n  cur.h2s = jitter(s.h2s, 0.05f, 0, H2S_MAX);\n  cur.lel = jitter(s.lel, 0.10f, 0, LEL_MAX);\n  cur.co2 = jitter(s.co2, 5.0f,  0, CO2_MAX);\n  cur.no2 = jitter(s.no2, 0.01f, 0, NO2_MAX);\n  temperature = jitter(s.temp, 0.1f, 15.0f, 60.0f);\n}\n\n// Umbrales referenciales: CO 25/50, H2S 10/20, O2 bajo 19.5/18, LEL 10/20 %, CO2 5000/10000 ppm, NO2 1/5 ppm.\nint evaluate(const Reading& r) {\n  int lv = 0;\n  if (r.co >= 25 || r.h2s >= 10 || r.o2 <= 19.5f || r.lel >= 10 || r.co2 >= 5000 || r.no2 >= 1) lv = 1;\n  if (r.co >= 50 || r.h2s >= 20 || r.o2 <= 18.0f || r.lel >= 20 || r.co2 >= 10000 || r.no2 >= 5) lv = 2;\n  return lv;\n}\n\nvoid beep(int ms) {            // onda cuadrada de ~2 kHz\n  for (int i = 0; i < ms * 2; i++) {\n    digitalWrite(BUZZER, HIGH);\n    delayMicroseconds(250);\n    digitalWrite(BUZZER, LOW);\n    delayMicroseconds(250);\n  }\n}\n\nvoid isoTime(char* out, size_t n) {\n  time_t now = time(nullptr);\n  if (now < 1700000000) now = BASE_EPOCH + (time_t)(millis() / 1000);\n  struct tm t;\n  gmtime_r(&now, &t);\n  strftime(out, n, \"%Y-%m-%dT%H:%M:%SZ\", &t);\n}\n\n// Signos vitales simulados: el pulso sube cuando hay alerta\nvoid updateVitals() {\n  int target = (level == 2) ? 125 : (level == 1) ? 105 : 82;\n  if (heartRate < target) heartRate += random(0, 4);\n  else if (heartRate > target) heartRate -= random(0, 4);\n  heartRate += random(-1, 2);\n  if (heartRate < 55) heartRate = 55;\n  if (heartRate > 160) heartRate = 160;\n  battery -= 0.1f;\n  if (battery < 0) battery = 0;\n}\n\n// ======================= RED =======================\nvoid connectWifi() {\n  lastWifiTry = millis();\n  WiFi.begin(WIFI_SSID);\n}\n\nstatic void mqttEvent(void* args, esp_event_base_t base, int32_t id, void* data) {\n  switch ((esp_mqtt_event_id_t)id) {\n    case MQTT_EVENT_CONNECTED:\n      mqttConnected = true;\n      Serial.println(\"MQTT: conectado\");\n      break;\n    case MQTT_EVENT_DISCONNECTED:\n      mqttConnected = false;\n      Serial.println(\"MQTT: desconectado (reintenta solo)\");\n      break;\n    case MQTT_EVENT_ERROR:\n      Serial.println(\"MQTT: error de conexion\");\n      break;\n    default:\n      break;\n  }\n}\n\nvoid startMqtt() {\n  if (mqttStarted) return;\n  mqttStarted = true;\n  static char uri[160];\n  snprintf(uri, sizeof(uri), \"mqtt://%s:%u\", MQTT_HOST, MQTT_PORT);\n  esp_mqtt_client_config_t cfg = {};\n  cfg.broker.address.uri = uri;\n  cfg.credentials.client_id = MQTT_CLIENT_ID;\n  cfg.network.reconnect_timeout_ms = 5000;\n  cfg.buffer.size = 1024;\n  Serial.printf(\"MQTT: conectando a %s ...\\n\", uri);\n  mqttClient = esp_mqtt_client_init(&cfg);\n  esp_mqtt_client_register_event(mqttClient, MQTT_EVENT_ANY, mqttEvent, nullptr);\n  esp_mqtt_client_start(mqttClient);\n}\n\nbool publishReading() {\n  char topic[96], when[24], payload[640];\n  snprintf(topic, sizeof(topic), \"shp/mina/wearable/%s\", DEVICE_ID);\n  isoTime(when, sizeof(when));\n  snprintf(payload, sizeof(payload),\n    \"{\\\"time\\\":\\\"%s\\\",\\\"device_id\\\":\\\"%s\\\",\\\"worker_id\\\":\\\"%s\\\",\\\"zone\\\":\\\"%s\\\",\"\n    \"\\\"latitude\\\":%.6f,\\\"longitude\\\":%.6f,\\\"battery\\\":%d,\"\n    \"\\\"gas_o2\\\":%.2f,\\\"gas_co\\\":%.2f,\\\"gas_h2s\\\":%.2f,\\\"gas_lel\\\":%.1f,\\\"gas_co2\\\":%.1f,\\\"gas_no2\\\":%.2f,\"\n    \"\\\"temperature\\\":%.1f,\\\"heart_rate\\\":%d,\\\"status\\\":\\\"%s\\\"}\",\n    when, DEVICE_ID, WORKER_ID, ZONE, LATITUDE, LONGITUDE, (int)(battery + 0.5f),\n    cur.o2, cur.co, cur.h2s, cur.lel, cur.co2, cur.no2,\n    temperature, heartRate, LEVEL_NAME[level]);\n\n  Serial.println(payload);\n  lastPublish = millis();\n  lastPublishedLevel = level;\n  if (!mqttConnected) {\n    Serial.println(\"  (sin conexion MQTT: no se envio)\");\n    return false;\n  }\n  bool ok = esp_mqtt_client_publish(mqttClient, topic, payload, 0, 0, 0) >= 0;\n  Serial.println(ok ? \"  -> publicado\" : \"  -> ERROR al publicar\");\n  return ok;\n}\n\n// ======================= INDICADORES =======================\nvoid updateIndicators() {\n  unsigned long now = millis();\n  digitalWrite(LED_OK, level == 0 ? HIGH : LOW);\n\n  if (level == 0) {\n    digitalWrite(LED_ALERT, LOW);\n  } else if (level == 1) {\n    blinkState = !blinkState;\n    digitalWrite(LED_ALERT, blinkState ? HIGH : LOW);\n    if (now - lastBeep > 5000) { beep(60); lastBeep = now; }\n  } else {\n    digitalWrite(LED_ALERT, HIGH);\n    beep(120);\n    lastBeep = now;\n  }\n\n  if (WiFi.status() != WL_CONNECTED) {\n    digitalWrite(LED_NET, (now / 250) % 2 ? HIGH : LOW);\n  } else if (!mqttConnected) {\n    digitalWrite(LED_NET, (now / 1000) % 2 ? HIGH : LOW);\n  } else {\n    digitalWrite(LED_NET, HIGH);\n  }\n}\n\n// ======================= SETUP / LOOP =======================\nvoid setup() {\n  Serial.begin(115200);\n  esp_log_level_set(\"periph_ctrl\", ESP_LOG_ERROR);   // aviso inofensivo del emulador\n  esp_log_level_set(\"phy_init\", ESP_LOG_ERROR);\n  pinMode(LED_OK, OUTPUT);\n  pinMode(LED_ALERT, OUTPUT);\n  pinMode(LED_NET, OUTPUT);\n  pinMode(BUZZER, OUTPUT);\n\n  Serial.println(\"=== MineSafe wearable emulado - PERFIL 4: Deficiencia de oxigeno (aire viciado / blackdamp) ===\");\n  Serial.printf(\"Dispositivo: %s  Zona: %s\\n\", DEVICE_ID, ZONE);\n\n  WiFi.mode(WIFI_STA);\n  connectWifi();\n  unsigned long t0 = millis();\n  while (WiFi.status() != WL_CONNECTED && millis() - t0 < 20000) {\n    delay(300);\n    Serial.print(\".\");\n  }\n  if (WiFi.status() == WL_CONNECTED) {\n    Serial.printf(\"\\nWiFi OK, IP %s\\n\", WiFi.localIP().toString().c_str());\n    configTime(0, 0, \"pool.ntp.org\", \"time.google.com\");\n  } else {\n    Serial.println(\"\\nWiFi sin conexion; sigo intentando en segundo plano\");\n  }\n  scenarioStart = millis();      // la curva arranca cuando termina la conexion\n}\n\nvoid loop() {\n  unsigned long now = millis();\n\n  if (WiFi.status() != WL_CONNECTED) {\n    if (now - lastWifiTry > 10000) connectWifi();\n  } else {\n    startMqtt();                 // esp-mqtt gestiona reconexion y keep-alive solo\n  }\n\n  if (now - lastSample >= SAMPLE_MS) {\n    lastSample = now;\n    readSensors();\n    level = evaluate(cur);\n    updateIndicators();\n    if (level != lastPublishedLevel && now - lastPublish >= MIN_GAP_MS) {\n      Serial.printf(\"[escenario t=%.0fs] cambio de nivel -> %s\\n\", scenarioTime(), LEVEL_NAME[level]);\n      updateVitals();\n      publishReading();\n    }\n  }\n\n  if (now - lastPublish >= PUBLISH_MS) {\n    updateVitals();\n    publishReading();\n  }\n}\n"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "potentiometer_1792633295889_ab9fhzbet",
+      "metadataId": "potentiometer",
+      "x": 270.1628337627803,
+      "y": -598.4647309170907,
+      "properties": {
+        "min": 0,
+        "max": 1023,
+        "value": "856",
+        "step": 1,
+        "startDegree": -135,
+        "endDegree": 135
+      }
+    },
+    {
+      "id": "potentiometer_1792633275617_hoh25yay9",
+      "metadataId": "potentiometer",
+      "x": 361.2756315075802,
+      "y": -601.2513387433451,
+      "properties": {
+        "min": 0,
+        "max": 1023,
+        "value": "33",
+        "step": 1,
+        "startDegree": -135,
+        "endDegree": 135
+      }
+    },
+    {
+      "id": "potentiometer_1792633283162_pktpg4oye",
+      "metadataId": "potentiometer",
+      "x": 453.8035446911666,
+      "y": -600.8983397611034,
+      "properties": {
+        "min": 0,
+        "max": 1023,
+        "value": "9",
+        "step": 1,
+        "startDegree": -135,
+        "endDegree": 135
+      }
+    },
+    {
+      "id": "potentiometer_1792633272394_ba769c5o1",
+      "metadataId": "potentiometer",
+      "x": 269.7469152225188,
+      "y": -455.84572587654264,
+      "properties": {
+        "min": 0,
+        "max": 1023,
+        "value": "1",
+        "step": 1,
+        "startDegree": -135,
+        "endDegree": 135
+      }
+    },
+    {
+      "id": "potentiometer_1792633299873_u1oseqldg",
+      "metadataId": "potentiometer",
+      "x": 363.05650517459316,
+      "y": -452.58858424401456,
+      "properties": {
+        "min": 0,
+        "max": 1023,
+        "value": "29",
+        "step": 1,
+        "startDegree": -135,
+        "endDegree": 135
+      }
+    },
+    {
+      "id": "potentiometer_1792633304321_v83cn5g6g",
+      "metadataId": "potentiometer",
+      "x": 447.57904165303404,
+      "y": -454.1871544994678,
+      "properties": {
+        "min": 0,
+        "max": 1023,
+        "value": "2",
+        "step": 1,
+        "startDegree": -135,
+        "endDegree": 135
+      }
+    },
+    {
+      "id": "led_1792633360649_e7t246uax",
+      "metadataId": "led",
+      "x": -5.687611521735292,
+      "y": -632.2772446731578,
+      "properties": {
+        "value": false,
+        "brightness": 1,
+        "color": "green",
+        "lightColor": null,
+        "label": "",
+        "flip": false
+      }
+    },
+    {
+      "id": "led_1792633372637_gkhyz3sdo",
+      "metadataId": "led",
+      "x": -76.98122256487702,
+      "y": -630.5444963465065,
+      "properties": {
+        "value": false,
+        "brightness": 1,
+        "color": "red",
+        "lightColor": null,
+        "label": "",
+        "flip": false
+      }
+    },
+    {
+      "id": "led_1792633789176_9f9a6l4e9",
+      "metadataId": "led",
+      "x": -42.64716754688706,
+      "y": -630.1209166851613,
+      "properties": {
+        "value": false,
+        "brightness": 1,
+        "color": "blue",
+        "lightColor": null,
+        "label": "",
+        "flip": false
+      }
+    },
+    {
+      "id": "resistor_220_1792633400417_l3yt6bsbi",
+      "metadataId": "resistor-220",
+      "x": -39.086475478179935,
+      "y": -545.7480724991037,
+      "properties": {
+        "value": "220",
+        "rotation": 90
+      }
+    },
+    {
+      "id": "resistor_220_1792633398305_zvfwl9dtp",
+      "metadataId": "resistor-220",
+      "x": -111.841564791886,
+      "y": -545.4277050273524,
+      "properties": {
+        "value": "220",
+        "rotation": 90
+      }
+    },
+    {
+      "id": "resistor_220_1792635052607_41kzb7yxy",
+      "metadataId": "resistor-220",
+      "x": -75.41236995266505,
+      "y": -547.1956948792475,
+      "properties": {
+        "value": "220",
+        "rotation": 90
+      }
+    },
+    {
+      "id": "buzzer_1792633473640_awf4hlgys",
+      "metadataId": "buzzer",
+      "x": 154.48748479053162,
+      "y": -811.6307652008592,
+      "properties": {
+        "hasSignal": false
+      }
+    }
+  ],
+  "wires": [
+    {
+      "id": "wire-1792640000001",
+      "start": {
+        "componentId": "esp32",
+        "pinName": "GND2",
+        "x": 214.37022736341947,
+        "y": -449.21512694606156
+      },
+      "end": {
+        "componentId": "potentiometer_1792633295889_ab9fhzbet",
+        "pinName": "GND",
+        "x": 305.1628337627803,
+        "y": -523.9647309170907
+      },
+      "waypoints": [
+        {
+          "x": 305.1628337627803,
+          "y": -449.21512694606156
+        }
+      ],
+      "color": "#000000",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000002",
+      "start": {
+        "componentId": "esp32",
+        "pinName": "3V3",
+        "x": 214.37022736341947,
+        "y": -436.21512694606156
+      },
+      "end": {
+        "componentId": "potentiometer_1792633295889_ab9fhzbet",
+        "pinName": "VCC",
+        "x": 325.1628337627803,
+        "y": -523.9647309170907
+      },
+      "waypoints": [
+        {
+          "x": 325.1628337627803,
+          "y": -436.21512694606156
+        }
+      ],
+      "color": "#cc0000",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000003",
+      "start": {
+        "componentId": "potentiometer_1792633295889_ab9fhzbet",
+        "pinName": "SIG",
+        "x": 315.1628337627803,
+        "y": -523.9647309170907
+      },
+      "end": {
+        "componentId": "esp32",
+        "pinName": "32",
+        "x": 86.37022736341949,
+        "y": -550.2151269460616
+      },
+      "waypoints": [
+        {
+          "x": 86.37022736341949,
+          "y": -523.9647309170907
+        }
+      ],
+      "color": "#22c55e",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000004",
+      "start": {
+        "componentId": "esp32",
+        "pinName": "GND2",
+        "x": 214.37022736341947,
+        "y": -449.21512694606156
+      },
+      "end": {
+        "componentId": "potentiometer_1792633275617_hoh25yay9",
+        "pinName": "GND",
+        "x": 396.2756315075802,
+        "y": -526.7513387433451
+      },
+      "waypoints": [
+        {
+          "x": 396.2756315075802,
+          "y": -449.21512694606156
+        }
+      ],
+      "color": "#000000",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000005",
+      "start": {
+        "componentId": "esp32",
+        "pinName": "3V3",
+        "x": 214.37022736341947,
+        "y": -436.21512694606156
+      },
+      "end": {
+        "componentId": "potentiometer_1792633275617_hoh25yay9",
+        "pinName": "VCC",
+        "x": 416.2756315075802,
+        "y": -526.7513387433451
+      },
+      "waypoints": [
+        {
+          "x": 416.2756315075802,
+          "y": -436.21512694606156
+        }
+      ],
+      "color": "#cc0000",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000006",
+      "start": {
+        "componentId": "potentiometer_1792633275617_hoh25yay9",
+        "pinName": "SIG",
+        "x": 406.2756315075802,
+        "y": -526.7513387433451
+      },
+      "end": {
+        "componentId": "esp32",
+        "pinName": "33",
+        "x": 86.37022736341949,
+        "y": -538.2151269460616
+      },
+      "waypoints": [
+        {
+          "x": 86.37022736341949,
+          "y": -526.7513387433451
+        }
+      ],
+      "color": "#22c55e",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000007",
+      "start": {
+        "componentId": "esp32",
+        "pinName": "GND2",
+        "x": 214.37022736341947,
+        "y": -449.21512694606156
+      },
+      "end": {
+        "componentId": "potentiometer_1792633283162_pktpg4oye",
+        "pinName": "GND",
+        "x": 488.8035446911666,
+        "y": -526.3983397611034
+      },
+      "waypoints": [
+        {
+          "x": 488.8035446911666,
+          "y": -449.21512694606156
+        }
+      ],
+      "color": "#000000",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000008",
+      "start": {
+        "componentId": "esp32",
+        "pinName": "3V3",
+        "x": 214.37022736341947,
+        "y": -436.21512694606156
+      },
+      "end": {
+        "componentId": "potentiometer_1792633283162_pktpg4oye",
+        "pinName": "VCC",
+        "x": 508.8035446911666,
+        "y": -526.3983397611034
+      },
+      "waypoints": [
+        {
+          "x": 508.8035446911666,
+          "y": -436.21512694606156
+        }
+      ],
+      "color": "#cc0000",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000009",
+      "start": {
+        "componentId": "potentiometer_1792633283162_pktpg4oye",
+        "pinName": "SIG",
+        "x": 498.8035446911666,
+        "y": -526.3983397611034
+      },
+      "end": {
+        "componentId": "esp32",
+        "pinName": "34",
+        "x": 86.37022736341949,
+        "y": -576.2151269460616
+      },
+      "waypoints": [
+        {
+          "x": 86.37022736341949,
+          "y": -526.3983397611034
+        }
+      ],
+      "color": "#22c55e",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000010",
+      "start": {
+        "componentId": "esp32",
+        "pinName": "GND2",
+        "x": 214.37022736341947,
+        "y": -449.21512694606156
+      },
+      "end": {
+        "componentId": "potentiometer_1792633272394_ba769c5o1",
+        "pinName": "GND",
+        "x": 304.7469152225188,
+        "y": -381.34572587654264
+      },
+      "waypoints": [
+        {
+          "x": 304.7469152225188,
+          "y": -449.21512694606156
+        }
+      ],
+      "color": "#000000",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000011",
+      "start": {
+        "componentId": "esp32",
+        "pinName": "3V3",
+        "x": 214.37022736341947,
+        "y": -436.21512694606156
+      },
+      "end": {
+        "componentId": "potentiometer_1792633272394_ba769c5o1",
+        "pinName": "VCC",
+        "x": 324.7469152225188,
+        "y": -381.34572587654264
+      },
+      "waypoints": [
+        {
+          "x": 324.7469152225188,
+          "y": -436.21512694606156
+        }
+      ],
+      "color": "#cc0000",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000012",
+      "start": {
+        "componentId": "potentiometer_1792633272394_ba769c5o1",
+        "pinName": "SIG",
+        "x": 314.7469152225188,
+        "y": -381.34572587654264
+      },
+      "end": {
+        "componentId": "esp32",
+        "pinName": "35",
+        "x": 86.37022736341949,
+        "y": -563.2151269460616
+      },
+      "waypoints": [
+        {
+          "x": 86.37022736341949,
+          "y": -381.34572587654264
+        }
+      ],
+      "color": "#22c55e",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000013",
+      "start": {
+        "componentId": "esp32",
+        "pinName": "GND2",
+        "x": 214.37022736341947,
+        "y": -449.21512694606156
+      },
+      "end": {
+        "componentId": "potentiometer_1792633299873_u1oseqldg",
+        "pinName": "GND",
+        "x": 398.05650517459316,
+        "y": -378.08858424401456
+      },
+      "waypoints": [
+        {
+          "x": 398.05650517459316,
+          "y": -449.21512694606156
+        }
+      ],
+      "color": "#000000",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000014",
+      "start": {
+        "componentId": "esp32",
+        "pinName": "3V3",
+        "x": 214.37022736341947,
+        "y": -436.21512694606156
+      },
+      "end": {
+        "componentId": "potentiometer_1792633299873_u1oseqldg",
+        "pinName": "VCC",
+        "x": 418.05650517459316,
+        "y": -378.08858424401456
+      },
+      "waypoints": [
+        {
+          "x": 418.05650517459316,
+          "y": -436.21512694606156
+        }
+      ],
+      "color": "#cc0000",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000015",
+      "start": {
+        "componentId": "potentiometer_1792633299873_u1oseqldg",
+        "pinName": "SIG",
+        "x": 408.05650517459316,
+        "y": -378.08858424401456
+      },
+      "end": {
+        "componentId": "esp32",
+        "pinName": "VN",
+        "x": 86.37022736341949,
+        "y": -601.2151269460616
+      },
+      "waypoints": [
+        {
+          "x": 86.37022736341949,
+          "y": -378.08858424401456
+        }
+      ],
+      "color": "#22c55e",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000016",
+      "start": {
+        "componentId": "esp32",
+        "pinName": "GND2",
+        "x": 214.37022736341947,
+        "y": -449.21512694606156
+      },
+      "end": {
+        "componentId": "potentiometer_1792633304321_v83cn5g6g",
+        "pinName": "GND",
+        "x": 482.57904165303404,
+        "y": -379.6871544994678
+      },
+      "waypoints": [
+        {
+          "x": 482.57904165303404,
+          "y": -449.21512694606156
+        }
+      ],
+      "color": "#000000",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000017",
+      "start": {
+        "componentId": "esp32",
+        "pinName": "3V3",
+        "x": 214.37022736341947,
+        "y": -436.21512694606156
+      },
+      "end": {
+        "componentId": "potentiometer_1792633304321_v83cn5g6g",
+        "pinName": "VCC",
+        "x": 502.57904165303404,
+        "y": -379.6871544994678
+      },
+      "waypoints": [
+        {
+          "x": 502.57904165303404,
+          "y": -436.21512694606156
+        }
+      ],
+      "color": "#cc0000",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000018",
+      "start": {
+        "componentId": "potentiometer_1792633304321_v83cn5g6g",
+        "pinName": "SIG",
+        "x": 492.57904165303404,
+        "y": -379.6871544994678
+      },
+      "end": {
+        "componentId": "esp32",
+        "pinName": "VP",
+        "x": 86.37022736341949,
+        "y": -589.2151269460616
+      },
+      "waypoints": [
+        {
+          "x": 86.37022736341949,
+          "y": -379.6871544994678
+        }
+      ],
+      "color": "#22c55e",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000019",
+      "start": {
+        "componentId": "esp32",
+        "pinName": "GND",
+        "x": 86.37022736341949,
+        "y": -449.21512694606156
+      },
+      "end": {
+        "componentId": "led_1792633360649_e7t246uax",
+        "pinName": "C",
+        "x": 15.312388478264708,
+        "y": -584.2772446731578
+      },
+      "waypoints": [
+        {
+          "x": 15.312388478264708,
+          "y": -449.21512694606156
+        }
+      ],
+      "color": "#000000",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000020",
+      "start": {
+        "componentId": "esp32",
+        "pinName": "GND",
+        "x": 86.37022736341949,
+        "y": -449.21512694606156
+      },
+      "end": {
+        "componentId": "led_1792633372637_gkhyz3sdo",
+        "pinName": "C",
+        "x": -55.981222564877015,
+        "y": -582.5444963465065
+      },
+      "waypoints": [
+        {
+          "x": -55.981222564877015,
+          "y": -449.21512694606156
+        }
+      ],
+      "color": "#000000",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000021",
+      "start": {
+        "componentId": "esp32",
+        "pinName": "GND",
+        "x": 86.37022736341949,
+        "y": -449.21512694606156
+      },
+      "end": {
+        "componentId": "led_1792633789176_9f9a6l4e9",
+        "pinName": "C",
+        "x": -21.64716754688706,
+        "y": -582.1209166851613
+      },
+      "waypoints": [
+        {
+          "x": -21.64716754688706,
+          "y": -449.21512694606156
+        }
+      ],
+      "color": "#000000",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000022",
+      "start": {
+        "componentId": "resistor_220_1792633400417_l3yt6bsbi",
+        "pinName": "1",
+        "x": 25.76352452182006,
+        "y": -567.2480724991037
+      },
+      "end": {
+        "componentId": "led_1792633360649_e7t246uax",
+        "pinName": "A",
+        "x": 25.312388478264708,
+        "y": -584.2772446731578
+      },
+      "waypoints": [
+        {
+          "x": 25.312388478264708,
+          "y": -567.2480724991037
+        }
+      ],
+      "color": "#22c55e",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000023",
+      "start": {
+        "componentId": "resistor_220_1792633400417_l3yt6bsbi",
+        "pinName": "2",
+        "x": 25.76352452182006,
+        "y": -508.4480724991037
+      },
+      "end": {
+        "componentId": "esp32",
+        "pinName": "14",
+        "x": 86.37022736341949,
+        "y": -487.21512694606156
+      },
+      "waypoints": [
+        {
+          "x": 86.37022736341949,
+          "y": -508.4480724991037
+        }
+      ],
+      "color": "#22c55e",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000024",
+      "start": {
+        "componentId": "resistor_220_1792633398305_zvfwl9dtp",
+        "pinName": "1",
+        "x": -46.991564791886006,
+        "y": -566.9277050273524
+      },
+      "end": {
+        "componentId": "led_1792633372637_gkhyz3sdo",
+        "pinName": "A",
+        "x": -45.981222564877015,
+        "y": -582.5444963465065
+      },
+      "waypoints": [
+        {
+          "x": -45.981222564877015,
+          "y": -566.9277050273524
+        }
+      ],
+      "color": "#22c55e",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000025",
+      "start": {
+        "componentId": "resistor_220_1792633398305_zvfwl9dtp",
+        "pinName": "2",
+        "x": -46.991564791886006,
+        "y": -508.1277050273524
+      },
+      "end": {
+        "componentId": "esp32",
+        "pinName": "13",
+        "x": 86.37022736341949,
+        "y": -462.21512694606156
+      },
+      "waypoints": [
+        {
+          "x": 86.37022736341949,
+          "y": -508.1277050273524
+        }
+      ],
+      "color": "#22c55e",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000026",
+      "start": {
+        "componentId": "resistor_220_1792635052607_41kzb7yxy",
+        "pinName": "1",
+        "x": -10.562369952665051,
+        "y": -568.6956948792475
+      },
+      "end": {
+        "componentId": "led_1792633789176_9f9a6l4e9",
+        "pinName": "A",
+        "x": -11.647167546887061,
+        "y": -582.1209166851613
+      },
+      "waypoints": [
+        {
+          "x": -11.647167546887061,
+          "y": -568.6956948792475
+        }
+      ],
+      "color": "#22c55e",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000027",
+      "start": {
+        "componentId": "resistor_220_1792635052607_41kzb7yxy",
+        "pinName": "2",
+        "x": -10.562369952665051,
+        "y": -509.8956948792475
+      },
+      "end": {
+        "componentId": "esp32",
+        "pinName": "12",
+        "x": 86.37022736341949,
+        "y": -474.21512694606156
+      },
+      "waypoints": [
+        {
+          "x": 86.37022736341949,
+          "y": -509.8956948792475
+        }
+      ],
+      "color": "#22c55e",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000028",
+      "start": {
+        "componentId": "esp32",
+        "pinName": "23",
+        "x": 214.37022736341947,
+        "y": -614.2151269460616
+      },
+      "end": {
+        "componentId": "buzzer_1792633473640_awf4hlgys",
+        "pinName": "1",
+        "x": 187.48748479053162,
+        "y": -721.6307652008592
+      },
+      "waypoints": [
+        {
+          "x": 187.48748479053162,
+          "y": -614.2151269460616
+        }
+      ],
+      "color": "#22c55e",
+      "autoRouted": true
+    },
+    {
+      "id": "wire-1792640000029",
+      "start": {
+        "componentId": "buzzer_1792633473640_awf4hlgys",
+        "pinName": "2",
+        "x": 197.48748479053162,
+        "y": -721.6307652008592
+      },
+      "end": {
+        "componentId": "esp32",
+        "pinName": "GND2",
+        "x": 214.37022736341947,
+        "y": -449.21512694606156
+      },
+      "waypoints": [
+        {
+          "x": 214.37022736341947,
+          "y": -721.6307652008592
+        }
+      ],
+      "color": "#000000",
+      "autoRouted": true
+    }
+  ],
+  "activeBoardId": "esp32"
+}
