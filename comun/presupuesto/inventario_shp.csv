@@ -1,0 +1,13 @@
+activo;cantidad_documentada;capacidad_documentada;uso_propuesto;verificacion_pendiente;fuente
+Dell PowerEdge R740;2;56 nucleos fisicos y 256 GB RAM por host segun capitulo 5;VMs MineSafe y plataforma corporativa compartida;CMDB CPU SKU consumo real reserva N+1 bahias SSD soporte y compatibilidad;DOCX 2.2.1 y 5.4
+HPE ProLiant DL380 Gen10;2 segun 5.4 - 2 clusters segun 2.2.1;No se acredita capacidad libre;Continuidad de bases Oracle corporativas e integracion autorizada;Aclarar numero de hosts nodos y dependencia Oracle SAP;DOCX 2.2.1 5.4 y 5.9
+Synology NAS;1;48 TB nominales sin especificar utiles ni libres;Cuota de backup y archivo MineSafe;RAID ocupacion IOPS enlaces snapshots copia externa y recuperacion;DOCX 2.2.1 y 8.3
+Huawei FM800;2 gabinetes mencionados;Energia refrigeracion y distribucion descritas;Alojamiento existente del centro de datos;Confirmar instalacion ubicacion U libres PDU UPS autonomia y kW disponibles;DOCX 5.1
+Sala NOC;1 sala descrita sin aforo confirmado;Multipantalla puestos monitores 34 pulgadas KVM;Dos sesiones logicas de monitoreo en puestos existentes;Puestos libres cobertura de turnos personal y conectividad a MineSafe;DOCX 5.1
+Cisco Catalyst;Cantidad y modelo no especificados;Backbone LAN descrito a 1 Gbit por segundo;VLAN uplink corporativo y gestion;Puertos SFP PoE carga redundancia y rutas de fibra;DOCX 2.2.5
+Cisco ASA 5500-X;Cantidad y SKU no confirmados;Perimetro mencionado en ambas sedes;Interconexion con segmento OT del piloto;SKU soporte capacidad reglas VPN y contratos vigentes;DOCX 2.2.5 y 2.14
+Enlace WAN;1 enlace referencial;100 Mbit por segundo nominales;VPN y sincronizacion cloud priorizada;Utilizacion RTT disponibilidad y capacidad efectiva;DOCX 4.2.3 y README raiz
+VMware vSphere;Version 7 identificada en documento;Licencias y version realmente operativa no acreditadas;Reutilizacion de hardware con plataforma soportada;Estado actual contrato actualizacion HCL y coste incremental;DOCX 5.2 - F29
+Plataforma VM corporativa;13 VM propuestas;56 vCPU y 194 GB RAM de asignacion;Revisar VM IoT IA monitoreo e integracion antes de duplicarlas;Tabla de diseno no medicion de uso real - evitar sumar dos veces MineSafe;DOCX 5.6 y 5.7
+Red leaky feeder;0 para este presupuesto;Usuario solicita red nueva;Instalacion completa del piloto;Plano del sector y compatibilidad integral RF datos alimentacion;Aclaracion usuario 08-12-2026
+Laboratorio geologico SHP;No inventariado en archivos;Equipamiento XRF XRD y disponibilidad desconocidos;Solicitar servicio interno si existe capacidad demostrada;Hasta confirmar se incluyen ensayos externos;Documento 08 y F23

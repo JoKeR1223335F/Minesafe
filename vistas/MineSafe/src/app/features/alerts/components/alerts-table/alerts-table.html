@@ -1,0 +1,153 @@
+<section class="space-y-4">
+  <!-- Cabecera -->
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h2 class="text-lg font-semibold text-slate-900">Alertas registradas</h2>
+      <p class="mt-1 text-sm text-slate-500">
+        Supervisa y gestiona los eventos detectados en la operación.
+      </p>
+    </div>
+
+    <span
+      class="inline-flex w-fit items-center rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700"
+    >
+      {{ totalAlerts() }} registros
+    </span>
+  </div>
+
+  <!-- Tabla responsive -->
+  <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+    <div class="overflow-x-auto">
+      <table class="w-full min-w-[900px] text-left text-sm">
+        <thead class="border-b border-slate-200 bg-slate-50">
+          <tr class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <th scope="col" class="px-5 py-4">Prioridad</th>
+            <th scope="col" class="px-5 py-4">Evento</th>
+            <th scope="col" class="px-5 py-4">Trabajador / zona</th>
+            <th scope="col" class="px-5 py-4">Fecha y hora</th>
+            <th scope="col" class="px-5 py-4">Estado</th>
+            <th scope="col" class="px-5 py-4 text-right">Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody class="divide-y divide-slate-100">
+          @for (item of alerts(); track item.id) {
+            <tr
+              class="transition-colors hover:bg-slate-50"
+              [class.bg-blue-50]="isSelected(item)"
+              [class.ring-1]="isSelected(item)"
+              [class.ring-inset]="isSelected(item)"
+              [class.ring-blue-200]="isSelected(item)"
+            >
+              <!-- Prioridad -->
+              <td class="px-5 py-4 align-top">
+                <app-alert-severity [priority]="item.priority" />
+              </td>
+
+              <!-- Evento -->
+              <td class="px-5 py-4 align-top">
+                <p class="font-semibold text-slate-900">
+                  {{ typeLabel(item.type) }}
+                </p>
+
+                <p class="mt-1 max-w-xs text-slate-500">
+                  {{ item.desc || 'Sin descripción disponible.' }}
+                </p>
+
+                <p class="mt-1 text-xs text-slate-400">ID: {{ item.id }}</p>
+              </td>
+
+              <!-- Trabajador y zona -->
+              <td class="px-5 py-4 align-top">
+                <p class="font-medium text-slate-800">
+                  {{ item.workerId || 'Sin trabajador asociado' }}
+                </p>
+
+                <p class="mt-1 text-xs text-slate-500">Zona: {{ item.zoneId || '—' }}</p>
+
+                <p class="mt-1 text-xs text-slate-500">Dispositivo: {{ item.deviceId || '—' }}</p>
+              </td>
+
+              <!-- Fecha -->
+              <td class="whitespace-nowrap px-5 py-4 align-top text-slate-600">
+                {{ formatTimestamp(item.ts) }}
+              </td>
+
+              <!-- Estado -->
+              <td class="px-5 py-4 align-top">
+                <span
+                  class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold"
+                  [class.bg-blue-50]="item.status === 'Nueva'"
+                  [class.text-blue-700]="item.status === 'Nueva'"
+                  [class.bg-amber-50]="item.status === 'Reconocida'"
+                  [class.text-amber-700]="item.status === 'Reconocida'"
+                  [class.bg-orange-50]="item.status === 'En atención'"
+                  [class.text-orange-700]="item.status === 'En atención'"
+                  [class.bg-emerald-50]="item.status === 'Resuelta'"
+                  [class.text-emerald-700]="item.status === 'Resuelta'"
+                >
+                  {{ item.status }}
+                </span>
+              </td>
+
+              <!-- Acciones -->
+              <td class="px-5 py-4 align-top">
+                <div class="flex flex-wrap justify-end gap-2">
+                  <button
+                    type="button"
+                    class="rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    (click)="onSelect(item)"
+                    [attr.aria-label]="'Ver detalles de la alerta ' + item.id"
+                  >
+                    Ver detalles
+                  </button>
+
+                  @if (canManage() && item.status === 'Nueva') {
+                    <button
+                      type="button"
+                      class="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      (click)="onAcknowledge($event, item)"
+                      [attr.aria-label]="'Reconocer alerta ' + item.id"
+                    >
+                      Reconocer
+                    </button>
+                  }
+
+                  @if (canManage() && isOpen(item) && item.status !== 'Nueva') {
+                    <button
+                      type="button"
+                      class="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                      (click)="onResolve($event, item)"
+                      [attr.aria-label]="'Resolver alerta ' + item.id"
+                    >
+                      Resolver
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="px-6 py-14 text-center">
+                <div class="mx-auto flex max-w-sm flex-col items-center">
+                  <span
+                    class="mb-3 flex size-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600"
+                    aria-hidden="true"
+                  >
+                    ✓
+                  </span>
+
+                  <p class="font-semibold text-slate-900">No hay alertas para mostrar</p>
+
+                  <p class="mt-1 text-sm text-slate-500">
+                    Prueba a cambiar los filtros o vuelve a consultar más tarde.
+                  </p>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

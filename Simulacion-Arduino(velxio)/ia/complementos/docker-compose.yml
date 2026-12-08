@@ -1,0 +1,90 @@
+x-caso: &caso
+  restart: "no"
+  depends_on:
+    mosquitto:
+      condition: service_started
+  networks:
+    - minesafe
+  environment: &env
+    VELXIO_URL: http://velxio
+    MQTT_HOST: mosquitto
+    MQTT_PORT: "1883"
+    SIM_DURATION: ${SIM_DURATION:-300}
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: minesafe-mqtt
+    ports:
+      - "1883:1883"
+    volumes:
+      - "./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro"
+    networks:
+      - minesafe
+
+  caso0:
+    <<: *caso
+    image: minesafe-caso0:latest
+    container_name: minesafe-caso0
+    environment:
+      <<: *env
+      SIM_COUNT: "${SIM_CASO0:-0}"
+    profiles: ["sim"]
+
+  p1:
+    <<: *caso
+    image: minesafe-p1:latest
+    container_name: minesafe-p1
+    environment:
+      <<: *env
+      SIM_COUNT: "${SIM_CASO1:-0}"
+    profiles: ["sim"]
+
+  p2:
+    <<: *caso
+    image: minesafe-p2:latest
+    container_name: minesafe-p2
+    environment:
+      <<: *env
+      SIM_COUNT: "${SIM_CASO2:-0}"
+    profiles: ["sim"]
+
+  p3:
+    <<: *caso
+    image: minesafe-p3:latest
+    container_name: minesafe-p3
+    environment:
+      <<: *env
+      SIM_COUNT: "${SIM_CASO3:-0}"
+    profiles: ["sim"]
+
+  p4:
+    <<: *caso
+    image: minesafe-p4:latest
+    container_name: minesafe-p4
+    environment:
+      <<: *env
+      SIM_COUNT: "${SIM_CASO4:-0}"
+    profiles: ["sim"]
+
+  p5:
+    <<: *caso
+    image: minesafe-p5:latest
+    container_name: minesafe-p5
+    environment:
+      <<: *env
+      SIM_COUNT: "${SIM_CASO5:-0}"
+    profiles: ["sim"]
+
+  p6:
+    <<: *caso
+    image: minesafe-p6:latest
+    container_name: minesafe-p6
+    environment:
+      <<: *env
+      SIM_COUNT: "${SIM_CASO6:-0}"
+    profiles: ["sim"]
+
+networks:
+  minesafe:
+    name: minesafe

@@ -1,0 +1,301 @@
+{
+  "format": "velxio-project",
+  "version": 1,
+  "exportedAt": "2026-10-21T20:17:03.034Z",
+  "boards": [],
+  "fileGroups": {
+    "group-chip-chip1": [
+      {
+        "name": "chip.c",
+        "content": "#include \"wokwi-api.h\"\r\n#include <stdio.h>\r\n#include <stdlib.h>\r\n\r\ntypedef struct {\r\n  pin_t pin_ao;\r\n  pin_t pin_do;\r\n  pin_t pin_vcc;\r\n  pin_t pin_gnd;\r\n  uint32_t gas_attr;\r\n  uint32_t threshold_attr;\r\n} chip_state_t;\r\n\r\nstatic void chip_timer_event(void *user_data);\r\n\r\nvoid chip_init(void) {\r\n  chip_state_t *chip = malloc(sizeof(chip_state_t));\r\n  chip->pin_ao = pin_init(\"AO\", ANALOG);\r\n  chip->gas_attr = attr_init(\"gas\", 10);\r\n  chip->threshold_attr = attr_init(\"threshold\", 50);\r\n  chip->pin_do = pin_init(\"DO\", OUTPUT_LOW);\r\n  chip->pin_vcc = pin_init(\"VCC\", INPUT_PULLDOWN);\r\n  chip->pin_gnd = pin_init(\"GND\", INPUT_PULLUP);\r\n\r\n  \r\n  const timer_config_t timer_config = {\r\n    .callback = chip_timer_event,\r\n    .user_data = chip,\r\n  };\r\n  timer_t timer_id = timer_init(&timer_config);\r\n  timer_start(timer_id, 1000, true);\r\n}\r\n\r\nvoid chip_timer_event(void *user_data) {\r\n  chip_state_t *chip = (chip_state_t*)user_data;\r\n  float voltage = (attr_read_float(chip->gas_attr))*5.0/100;\r\n  float threshold_v = (attr_read_float(chip->threshold_attr))*5.0/100;\r\n  if (pin_read(chip->pin_vcc) && !pin_read(chip->pin_gnd))\r\n  {\r\n    pin_dac_write(chip->pin_ao, voltage);\r\n    if (voltage>threshold_v)\r\n      pin_write(chip->pin_do, HIGH);\r\n    else\r\n      pin_write(chip->pin_do, LOW);\r\n  }\r\n}\r\n"
+      },
+      {
+        "name": "chip.json",
+        "content": "{\r\n  \"name\": \"MQ2\",\r\n  \"author\": \"Vicky Sigler\",\r\n  \"pins\": [\r\n    \"VCC\",\r\n    \"GND\",\r\n    \"DO\",\r\n    \"AO\",\r\n    \"\",\r\n    \"\",\r\n    \"\",\r\n    \"\"\r\n  ],\r\n  \"controls\": [\r\n    {\r\n      \"id\": \"gas\",\r\n      \"label\": \"Smoke/Gas %\",\r\n      \"type\": \"range\",\r\n      \"min\": 0,\r\n      \"max\": 100,\r\n      \"step\": 1\r\n    },\r\n    {\r\n      \"id\": \"threshold\",\r\n      \"label\": \"Clean air threshold %\",\r\n      \"type\": \"range\",\r\n      \"min\": 0,\r\n      \"max\": 100,\r\n      \"step\": 1\r\n    }\r\n  ]\r\n}"
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "esp",
+      "metadataId": "esp32-devkit-v1",
+      "x": 64.2,
+      "y": -50.900000000000006,
+      "properties": {}
+    },
+    {
+      "id": "chip1",
+      "metadataId": "custom-chip",
+      "x": 275.6,
+      "y": 99.02000000000001,
+      "properties": {
+        "chipName": "mq2",
+        "sourceC": "#include \"wokwi-api.h\"\r\n#include <stdio.h>\r\n#include <stdlib.h>\r\n\r\ntypedef struct {\r\n  pin_t pin_ao;\r\n  pin_t pin_do;\r\n  pin_t pin_vcc;\r\n  pin_t pin_gnd;\r\n  uint32_t gas_attr;\r\n  uint32_t threshold_attr;\r\n} chip_state_t;\r\n\r\nstatic void chip_timer_event(void *user_data);\r\n\r\nvoid chip_init(void) {\r\n  chip_state_t *chip = malloc(sizeof(chip_state_t));\r\n  chip->pin_ao = pin_init(\"AO\", ANALOG);\r\n  chip->gas_attr = attr_init(\"gas\", 10);\r\n  chip->threshold_attr = attr_init(\"threshold\", 50);\r\n  chip->pin_do = pin_init(\"DO\", OUTPUT_LOW);\r\n  chip->pin_vcc = pin_init(\"VCC\", INPUT_PULLDOWN);\r\n  chip->pin_gnd = pin_init(\"GND\", INPUT_PULLUP);\r\n\r\n  \r\n  const timer_config_t timer_config = {\r\n    .callback = chip_timer_event,\r\n    .user_data = chip,\r\n  };\r\n  timer_t timer_id = timer_init(&timer_config);\r\n  timer_start(timer_id, 1000, true);\r\n}\r\n\r\nvoid chip_timer_event(void *user_data) {\r\n  chip_state_t *chip = (chip_state_t*)user_data;\r\n  float voltage = (attr_read_float(chip->gas_attr))*5.0/100;\r\n  float threshold_v = (attr_read_float(chip->threshold_attr))*5.0/100;\r\n  if (pin_read(chip->pin_vcc) && !pin_read(chip->pin_gnd))\r\n  {\r\n    pin_dac_write(chip->pin_ao, voltage);\r\n    if (voltage>threshold_v)\r\n      pin_write(chip->pin_do, HIGH);\r\n    else\r\n      pin_write(chip->pin_do, LOW);\r\n  }\r\n}\r\n",
+        "chipJson": "{\r\n  \"name\": \"MQ2\",\r\n  \"author\": \"Vicky Sigler\",\r\n  \"pins\": [\r\n    \"VCC\",\r\n    \"GND\",\r\n    \"DO\",\r\n    \"AO\",\r\n    \"\",\r\n    \"\",\r\n    \"\",\r\n    \"\"\r\n  ],\r\n  \"controls\": [\r\n    {\r\n      \"id\": \"gas\",\r\n      \"label\": \"Smoke/Gas %\",\r\n      \"type\": \"range\",\r\n      \"min\": 0,\r\n      \"max\": 100,\r\n      \"step\": 1\r\n    },\r\n    {\r\n      \"id\": \"threshold\",\r\n      \"label\": \"Clean air threshold %\",\r\n      \"type\": \"range\",\r\n      \"min\": 0,\r\n      \"max\": 100,\r\n      \"step\": 1\r\n    }\r\n  ]\r\n}",
+        "wasmBase64": ""
+      }
+    },
+    {
+      "id": "lcd1",
+      "metadataId": "lcd2004",
+      "x": 276.4,
+      "y": -78,
+      "properties": {
+        "pins": "i2c"
+      }
+    },
+    {
+      "id": "bz1",
+      "metadataId": "buzzer",
+      "x": -75.75168962263629,
+      "y": -302.923654716908,
+      "properties": {
+        "volume": "0.1"
+      }
+    },
+    {
+      "id": "led2",
+      "metadataId": "led",
+      "x": 246.2,
+      "y": -193.6,
+      "properties": {
+        "color": "limegreen",
+        "flip": "1"
+      }
+    },
+    {
+      "id": "led3",
+      "metadataId": "led",
+      "x": 134.26471458974436,
+      "y": -209.1502460069911,
+      "properties": {
+        "color": "red",
+        "flip": "1"
+      }
+    }
+  ],
+  "wires": [
+    {
+      "waypoints": [],
+      "id": "wire-0-1792613439977",
+      "start": {
+        "componentId": "bz1",
+        "pinName": "2",
+        "x": -32.75168962263629,
+        "y": -212.923654716908
+      },
+      "end": {
+        "componentId": "esp",
+        "pinName": "D2",
+        "x": 171.5,
+        "y": 85.5
+      },
+      "color": "#ff0000"
+    },
+    {
+      "waypoints": [],
+      "id": "wire-1-1792613439977",
+      "start": {
+        "componentId": "bz1",
+        "pinName": "1",
+        "x": -42.75168962263629,
+        "y": -212.923654716908
+      },
+      "end": {
+        "componentId": "esp",
+        "pinName": "GND.2",
+        "x": 75.2,
+        "y": 104.1
+      },
+      "color": "#000000"
+    },
+    {
+      "waypoints": [],
+      "id": "wire-2-1792613439977",
+      "start": {
+        "componentId": "lcd1",
+        "pinName": "GND",
+        "x": 286.4,
+        "y": -40
+      },
+      "end": {
+        "componentId": "esp",
+        "pinName": "GND.2",
+        "x": 75.2,
+        "y": 104.1
+      },
+      "color": "#000000"
+    },
+    {
+      "waypoints": [],
+      "id": "wire-3-1792613439977",
+      "start": {
+        "componentId": "lcd1",
+        "pinName": "VCC",
+        "x": 286.4,
+        "y": -30.5
+      },
+      "end": {
+        "componentId": "esp",
+        "pinName": "VIN",
+        "x": 75.2,
+        "y": 113.6
+      },
+      "color": "#ff0000"
+    },
+    {
+      "waypoints": [],
+      "id": "wire-4-1792613439977",
+      "start": {
+        "componentId": "lcd1",
+        "pinName": "SDA",
+        "x": 286.4,
+        "y": -21
+      },
+      "end": {
+        "componentId": "esp",
+        "pinName": "D21",
+        "x": 171.5,
+        "y": 17.999999999999993
+      },
+      "color": "#ff00ff"
+    },
+    {
+      "waypoints": [],
+      "id": "wire-5-1792613439977",
+      "start": {
+        "componentId": "lcd1",
+        "pinName": "SCL",
+        "x": 286.4,
+        "y": -11.5
+      },
+      "end": {
+        "componentId": "esp",
+        "pinName": "D22",
+        "x": 171.5,
+        "y": -10.900000000000006
+      },
+      "color": "#8f4814"
+    },
+    {
+      "waypoints": [],
+      "id": "wire-6-1792613439977",
+      "start": {
+        "componentId": "chip1",
+        "pinName": "GND",
+        "x": 281.6,
+        "y": 139.02
+      },
+      "end": {
+        "componentId": "esp",
+        "pinName": "GND.2",
+        "x": 75.2,
+        "y": 104.1
+      },
+      "color": "#000000"
+    },
+    {
+      "waypoints": [],
+      "id": "wire-7-1792613439977",
+      "start": {
+        "componentId": "chip1",
+        "pinName": "AO",
+        "x": 281.6,
+        "y": 179.02
+      },
+      "end": {
+        "componentId": "esp",
+        "pinName": "D34",
+        "x": 75.2,
+        "y": 8.199999999999996
+      },
+      "color": "#0000ff"
+    },
+    {
+      "waypoints": [],
+      "id": "wire-8-1792613439977",
+      "start": {
+        "componentId": "esp",
+        "pinName": "VIN",
+        "x": 75.2,
+        "y": 113.6
+      },
+      "end": {
+        "componentId": "chip1",
+        "pinName": "VCC",
+        "x": 281.6,
+        "y": 119.02000000000001
+      },
+      "color": "#ff0000"
+    },
+    {
+      "waypoints": [],
+      "id": "wire-9-1792613439977",
+      "start": {
+        "componentId": "esp",
+        "pinName": "D19",
+        "x": 171.5,
+        "y": 27.299999999999997
+      },
+      "end": {
+        "componentId": "led2",
+        "pinName": "A",
+        "x": 267.2,
+        "y": -145.6
+      },
+      "color": "#00c800"
+    },
+    {
+      "waypoints": [],
+      "id": "wire-10-1792613439977",
+      "start": {
+        "componentId": "led2",
+        "pinName": "C",
+        "x": 277.2,
+        "y": -145.6
+      },
+      "end": {
+        "componentId": "esp",
+        "pinName": "GND.2",
+        "x": 75.2,
+        "y": 104.1
+      },
+      "color": "#000000"
+    },
+    {
+      "waypoints": [],
+      "id": "wire-11-1792613439977",
+      "start": {
+        "componentId": "led3",
+        "pinName": "C",
+        "x": 165.26471458974436,
+        "y": -161.1502460069911
+      },
+      "end": {
+        "componentId": "esp",
+        "pinName": "GND.2",
+        "x": 75.2,
+        "y": 104.1
+      },
+      "color": "#000000"
+    },
+    {
+      "waypoints": [],
+      "id": "wire-12-1792613439977",
+      "start": {
+        "componentId": "led3",
+        "pinName": "A",
+        "x": 155.26471458974436,
+        "y": -161.1502460069911
+      },
+      "end": {
+        "componentId": "esp",
+        "pinName": "D18",
+        "x": 171.5,
+        "y": 36.8
+      },
+      "color": "#00c800"
+    }
+  ],
+  "activeBoardId": null
+}

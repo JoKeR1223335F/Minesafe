@@ -1,0 +1,70 @@
+# Prueba de humo: dos nginx que representan shp-web (30080) y shp-api (30081).
+# Sirven para comprobar ALB -> nodos y API Gateway -> VPC Link -> NLB -> nodos.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: minesafe
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shp-web
+  namespace: minesafe
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: shp-web }
+  template:
+    metadata:
+      labels: { app: shp-web }
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27
+          ports:
+            - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shp-web
+  namespace: minesafe
+spec:
+  type: NodePort
+  selector: { app: shp-web }
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30080
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shp-api
+  namespace: minesafe
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: shp-api }
+  template:
+    metadata:
+      labels: { app: shp-api }
+    spec:
+      containers:
+        - name: api
+          image: nginx:1.27
+          ports:
+            - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: shp-api
+  namespace: minesafe
+spec:
+  type: NodePort
+  selector: { app: shp-api }
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30081

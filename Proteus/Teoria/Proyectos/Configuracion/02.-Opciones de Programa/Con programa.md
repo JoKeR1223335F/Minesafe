@@ -1,0 +1,1 @@
+lo contrario a : [[Sin programa]]

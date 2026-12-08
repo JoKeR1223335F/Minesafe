@@ -1,0 +1,50 @@
+@if (totalPages() > 1) {
+  <nav
+    class="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-divider)] px-4 py-3"
+    aria-label="Paginación"
+  >
+    <p class="text-xs text-muted">
+      Página {{ page() }} de {{ totalPages() }}
+
+      @if (totalItems() !== undefined) {
+        <span> · {{ totalItems() }} registros</span>
+      }
+    </p>
+
+    <div class="flex items-center gap-1">
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="page() <= 1"
+        (click)="previous()"
+        aria-label="Página anterior"
+      >
+        Anterior
+      </button>
+
+      @for (pageNumber of pages(); track pageNumber) {
+        <button
+          type="button"
+          class="btn"
+          [class.btn-primary]="pageNumber === page()"
+          [class.btn-secondary]="pageNumber !== page()"
+          [attr.aria-current]="pageNumber === page() ? 'page' : null"
+          [attr.aria-label]="'Página ' + pageNumber"
+          (click)="goToPage(pageNumber)"
+        >
+          {{ pageNumber }}
+        </button>
+      }
+
+      <button
+        type="button"
+        class="btn btn-secondary"
+        [disabled]="page() >= totalPages()"
+        (click)="next()"
+        aria-label="Página siguiente"
+      >
+        Siguiente
+      </button>
+    </div>
+  </nav>
+}

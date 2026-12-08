@@ -1,0 +1,21 @@
+<section class="rounded-xl border border-[var(--color-divider)] bg-white p-4">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h3 class="text-sm font-bold">
+        {{ title || 'Filtros' }}
+      </h3>
+
+      <p *ngIf="description" class="mt-1 text-xs text-muted">
+        {{ description }}
+      </p>
+    </div>
+
+    <button *ngIf="showReset" type="button" class="btn btn-secondary" (click)="reset.emit()">
+      Limpiar
+    </button>
+  </div>
+
+  <div class="flex flex-wrap items-end gap-3">
+    <ng-content></ng-content>
+  </div>
+</section>

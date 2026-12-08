@@ -1,0 +1,66 @@
+<div class="overflow-hidden rounded-xl border border-[var(--color-divider)] bg-white">
+  <div class="overflow-x-auto">
+    <table class="table w-full">
+      <thead>
+        <tr>
+          @for (column of columns(); track column.key) {
+            <th
+              [class.text-right]="column.align === 'right'"
+              [class.text-center]="column.align === 'center'"
+            >
+              {{ column.label }}
+            </th>
+          }
+
+          @if (showActions()) {
+            <th>Acciones</th>
+          }
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (row of rows(); track getRowKey(row, $index)) {
+          <tr>
+            @for (column of columns(); track column.key) {
+              <td
+                [class.text-right]="column.align === 'right'"
+                [class.text-center]="column.align === 'center'"
+              >
+                @switch (column.key) {
+                  @case ('status') {
+                    <span class="tag">
+                      {{ getCellValue(row, column.key) ?? '—' }}
+                    </span>
+                  }
+
+                  @default {
+                    <span>
+                      {{ getCellValue(row, column.key) ?? '—' }}
+                    </span>
+                  }
+                }
+              </td>
+            }
+
+            @if (showActions()) {
+              <td>
+                <ng-content select="[row-actions]" />
+              </td>
+            }
+          </tr>
+        } @empty {
+          <tr>
+            <td
+              [attr.colspan]="columns().length + (showActions() ? 1 : 0)"
+              class="px-4 py-10 text-center"
+            >
+              <span class="text-sm text-muted">
+                {{ emptyMessage() || 'No hay registros disponibles.' }}
+              </span>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

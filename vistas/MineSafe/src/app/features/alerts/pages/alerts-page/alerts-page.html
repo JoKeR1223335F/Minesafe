@@ -1,0 +1,42 @@
+<div class="space-y-6 p-4 sm:p-6 lg:p-8">
+  <header>
+    <p class="text-sm font-medium text-blue-700">MineSafe / Operaciones</p>
+
+    <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900">Gestión de alertas</h1>
+
+    <p class="mt-2 text-sm text-slate-500">
+      Supervisa eventos de seguridad y coordina su atención.
+    </p>
+  </header>
+
+  <!-- Filtros -->
+  <app-alert-filters
+    [filters]="filters"
+    (updateFilter)="onFilterChange($event)"
+    (resetFilters)="onResetFilters()"
+  />
+
+  <!-- Detalle de la alerta seleccionada -->
+
+  <!-- Lista de alertas -->
+  <app-alerts-table
+    [alerts]="filteredAlerts"
+    [selectedAlertId]="selectedAlert?.id ?? null"
+    (selectAlert)="onSelectAlert($event)"
+    (acknowledge)="onAcknowledgeFromTable($event)"
+    (resolve)="onResolveFromTable($event)"
+  />
+
+  <!-- Detalle de la alerta seleccionada -->
+  @if (selectedAlert; as alert) {
+    <section class="grid grid-cols-1 gap-6 xl:grid-cols-2">
+      <app-alert-details
+        [alert]="alert"
+        (close)="onCloseDetails()"
+        (acknowledge)="onAcknowledgeFromDetails($event)"
+        (startAttention)="onStartAttentionFromDetails($event)"
+        (resolve)="onResolveFromDetails($event)"
+      />
+    </section>
+  }
+</div>

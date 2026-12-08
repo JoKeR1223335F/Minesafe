@@ -1,0 +1,23 @@
+# Solo la base de datos. El broker MQTT sigue en ../minesafe-sim (puerto 1883).
+services:
+  timescaledb:
+    image: timescale/timescaledb:latest-pg16
+    container_name: minesafe-db
+    environment:
+      POSTGRES_USER: minesafe
+      POSTGRES_PASSWORD: minesafe
+      POSTGRES_DB: minesafe
+    ports:
+      - "5432:5432"
+    volumes:
+      - tsdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U minesafe -d minesafe"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  tsdata:

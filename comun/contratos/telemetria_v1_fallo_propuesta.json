@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0-draft",
+  "message_id": "c5baea01-9ab8-4ac1-8a61-112233445566",
+  "time": "2026-12-08T12:00:00Z",
+  "received_at": "2026-12-08T12:00:01Z",
+  "time_quality": "device_synced",
+  "source": "SIMULATOR",
+  "site_id": "banco-laboratorio",
+  "device_id": "SENSOR-FIJO-001",
+  "device_kind": "fixed",
+  "worker_id": null,
+  "zone": "Mina",
+  "device_status": "degraded",
+  "sequence": 145,
+  "boot_id": "19c39f55-78ea-4f88-bca1-0123456789ab",
+  "measurements": {
+    "o2": {"value": 20.8, "unit": "%vol", "quality": "valid"},
+    "co": {"value": 80, "unit": "ppm", "quality": "valid"},
+    "h2s": {"value": null, "unit": "ppm", "quality": "missing"},
+    "ambient_temperature": {"value": 25.5, "unit": "Cel", "quality": "valid"},
+    "humidity": {"value": 60, "unit": "%RH", "quality": "valid"}
+  },
+  "alarm": {
+    "gas_level": "critical",
+    "sensor_fault": true,
+    "triggered": ["co"],
+    "rule_set_id": "perfil-demo-co-50ppm-2026-12"
+  }
+}

@@ -1,0 +1,1 @@
+funciona como una ventana hacia el dibujo: es aquí donde se colocan y conectan los componentes.

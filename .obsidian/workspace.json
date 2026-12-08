@@ -1,0 +1,224 @@
+{
+  "main": {
+    "id": "c8a076addb7b5857",
+    "type": "split",
+    "children": [
+      {
+        "id": "e367b072bd508d9d",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "e711f0d9104c6e55",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "comun/02_machine_learning.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "02_machine_learning"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "4f138e9e1d7a38c6",
+    "type": "split",
+    "children": [
+      {
+        "id": "e92abb780233188f",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "88da23b05869d4af",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "eed80a918e95d6b3",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "5450ce9b34a3036c",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "c02317d781025b21",
+    "type": "split",
+    "children": [
+      {
+        "id": "5c92d48dd89a3ae5",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "076a34b7fa34bfd7",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "file": "Proteus/Pasted image 20261120033544.png",
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "3cc007170c05800d",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "file": "Proteus/Pasted image 20261120033544.png",
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "1c39458a36683405",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "5f39647b0d686613",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "cd462a47c65060cc",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "file": "Proteus/Pasted image 20261120033544.png",
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "e711f0d9104c6e55",
+  "lastOpenFiles": [
+    "comun/presupuesto/calcular_presupuesto.py",
+    "comun/presupuesto/supuestos.json",
+    "comun/presupuesto/partidas.csv",
+    "comun/presupuesto/inventario_shp.csv",
+    "comun/presupuesto",
+    "comun/03_revision_practica.md",
+    "comun/08_gpr_kmeans_operaciones_materiales.md",
+    "comun/experimentos/resultado_gpr_kmeans.json",
+    "comun/experimentos/evaluar_gpr_kmeans.py",
+    "comun/experimentos",
+    "comun/02_machine_learning.md",
+    "comun/01_diagnostico.md",
+    "comun/contratos/README.md",
+    "Proteus/Pasted image 20261120033544.png",
+    "comun/07_validacion_y_ruta.md",
+    "comun/06_fuentes.md",
+    "comun/contratos/telemetria_v1_fallo_propuesta.json",
+    "comun/contratos/telemetria_v1_propuesta.json",
+    "comun/contratos/wearable_actual.json",
+    "comun/05_leaky_feeder_instalacion.md",
+    "comun/04_comunicacion.md",
+    "comun/README.md",
+    "Proteus/Practico/Detector-Gases-MQTT/README.md",
+    "Proteus/Practico/Detector-Gases-MQTT/docs/REVISION.md",
+    "Proteus/Practico/Detector-Gases-MQTT/docs/LIBRERIAS.md",
+    "Proteus/Practico/Detector-Gases-MQTT/logs/proteus_monitor_memory_fix.png",
+    "Proteus/Practico/Detector-Gases-MQTT/logs/proteus_sim_log.png",
+    "Proteus/Practico/Detector-Gases-MQTT/logs/proteus_monitor.png",
+    "Proteus/Practico/Detector-Gases-MQTT/logs/proteus_running.png",
+    "Proteus/Practico/Detector-Gases-MQTT/logs/control_test.png"
+  ]
+}

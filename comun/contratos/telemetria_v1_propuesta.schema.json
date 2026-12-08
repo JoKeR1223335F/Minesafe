@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:minesafe:telemetry:1.0.0-draft",
+  "title": "MineSafe: contrato propuesto de telemetría",
+  "description": "Propuesta documental. No implementada en los servicios actuales. Requiere validación semántica adicional.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "message_id", "time", "received_at", "time_quality",
+    "source", "site_id", "device_id", "device_kind", "worker_id",
+    "zone", "device_status", "measurements", "alarm"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0-draft"},
+    "message_id": {"$ref": "#/$defs/uuid"},
+    "time": {
+      "anyOf": [
+        {"$ref": "#/$defs/utcTime"},
+        {"type": "null"}
+      ]
+    },
+    "received_at": {"$ref": "#/$defs/utcTime"},
+    "time_quality": {
+      "enum": ["device_synced", "gateway_received", "unsynced"]
+    },
+    "source": {"enum": ["PROTEUS", "VELXIO", "SIMULATOR", "HARDWARE"]},
+    "site_id": {"$ref": "#/$defs/topicSegment"},
+    "device_id": {"$ref": "#/$defs/topicSegment"},
+    "device_kind": {"enum": ["wearable", "fixed"]},
+    "worker_id": {
+      "anyOf": [
+        {"$ref": "#/$defs/uuid"},
+        {"type": "null"}
+      ]
+    },
+    "zone": {"type": ["string", "null"], "minLength": 1},
+    "device_status": {"enum": ["active", "degraded", "offline"]},
+    "sequence": {"type": "integer", "minimum": 0},
+    "boot_id": {"$ref": "#/$defs/uuid"},
+    "measurements": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "co": {"$ref": "#/$defs/ppmReading"},
+        "h2s": {"$ref": "#/$defs/ppmReading"},
+        "co2": {"$ref": "#/$defs/ppmReading"},
+        "no2": {"$ref": "#/$defs/ppmReading"},
+        "o2": {"$ref": "#/$defs/volumeReading"},
+        "ch4": {"$ref": "#/$defs/volumeReading"},
+        "lel": {
+          "allOf": [
+            {"$ref": "#/$defs/reading"},
+            {
+              "properties": {
+                "value": {"minimum": 0, "maximum": 100},
+                "unit": {"const": "%LEL"}
+              }
+            }
+          ]
+        },
+        "gas_temperature": {"$ref": "#/$defs/temperatureReading"},
+        "ambient_temperature": {"$ref": "#/$defs/temperatureReading"},
+        "heart_rate": {
+          "allOf": [
+            {"$ref": "#/$defs/reading"},
+            {"properties": {"value": {"minimum": 0}, "unit": {"const": "bpm"}}}
+          ]
+        },
+        "humidity": {
+          "allOf": [
+            {"$ref": "#/$defs/reading"},
+            {
+              "properties": {
+                "value": {"minimum": 0, "maximum": 100},
+                "unit": {"const": "%RH"}
+              }
+            }
+          ]
+        }
+      }
+    },
+    "alarm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["gas_level", "sensor_fault", "triggered", "rule_set_id"],
+      "properties": {
+        "gas_level": {"enum": ["normal", "warning", "critical", "unknown"]},
+        "sensor_fault": {"type": "boolean"},
+        "triggered": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {"enum": ["co", "h2s", "o2", "lel", "ch4", "co2", "no2"]}
+        },
+        "rule_set_id": {"type": "string", "minLength": 1}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"device_kind": {"const": "fixed"}}},
+      "then": {"properties": {"worker_id": {"type": "null"}}}
+    },
+    {
+      "if": {"properties": {"time_quality": {"const": "gateway_received"}}},
+      "then": {"properties": {"time": {"type": "null"}}}
+    },
+    {
+      "if": {"properties": {"time_quality": {"const": "device_synced"}}},
+      "then": {"properties": {"time": {"$ref": "#/$defs/utcTime"}}}
+    }
+  ],
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "format": "uuid",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "utcTime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "topicSegment": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+    },
+    "reading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["value", "unit", "quality"],
+      "properties": {
+        "value": {"type": ["number", "null"]},
+        "unit": {"type": "string"},
+        "quality": {"enum": ["valid", "missing", "invalid", "stale"]}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"quality": {"const": "valid"}}},
+          "then": {"properties": {"value": {"type": "number"}}}
+        },
+        {
+          "if": {"properties": {"quality": {"enum": ["missing", "invalid"]}}},
+          "then": {"properties": {"value": {"type": "null"}}}
+        }
+      ]
+    },
+    "ppmReading": {
+      "allOf": [
+        {"$ref": "#/$defs/reading"},
+        {"properties": {"value": {"minimum": 0}, "unit": {"const": "ppm"}}}
+      ]
+    },
+    "volumeReading": {
+      "allOf": [
+        {"$ref": "#/$defs/reading"},
+        {
+          "properties": {
+            "value": {"minimum": 0, "maximum": 100},
+            "unit": {"const": "%vol"}
+          }
+        }
+      ]
+    },
+    "temperatureReading": {
+      "allOf": [
+        {"$ref": "#/$defs/reading"},
+        {"properties": {"unit": {"const": "Cel"}}}
+      ]
+    }
+  }
+}

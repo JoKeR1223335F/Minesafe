@@ -1,0 +1,258 @@
+@if (alert(); as alert) {
+  <section class="space-y-6">
+    <!-- Encabezado -->
+    <header
+      class="flex flex-col gap-4 border-b border-slate-200 pb-5 sm:flex-row sm:items-start sm:justify-between"
+    >
+      <div class="min-w-0 flex-1">
+        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          Detalle de alerta
+        </p>
+
+        <h2 class="mt-1 text-xl font-bold text-slate-900">{{ alert.id }} · {{ alert.type }}</h2>
+
+        <p class="mt-2 text-sm leading-6 text-slate-600">
+          {{ description() }}
+        </p>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <app-alert-severity [priority]="alert.priority" />
+
+        <button
+          type="button"
+          class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+          aria-label="Cerrar detalle de alerta"
+          (click)="onClose()"
+        >
+          ✕
+        </button>
+      </div>
+    </header>
+
+    <!-- Progreso de gestión -->
+    <section aria-labelledby="alert-progress-title">
+      <h3 id="alert-progress-title" class="mb-4 text-sm font-semibold text-slate-900">
+        Seguimiento de la alerta
+      </h3>
+
+      <ol class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        @for (step of steps(); track step.label) {
+          <li class="flex items-start gap-2">
+            <span
+              class="flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold"
+              [class.bg-blue-700]="step.complete || step.current"
+              [class.text-white]="step.complete || step.current"
+              [class.bg-slate-100]="!step.complete && !step.current"
+              [class.text-slate-500]="!step.complete && !step.current"
+              [attr.aria-current]="step.current ? 'step' : null"
+            >
+              @if (step.complete) {
+                ✓
+              } @else if (step.current) {
+                ●
+              } @else {
+                ·
+              }
+            </span>
+
+            <div class="min-w-0">
+              <p
+                class="text-xs font-medium"
+                [class.text-blue-800]="step.complete || step.current"
+                [class.text-slate-500]="!step.complete && !step.current"
+              >
+                {{ step.label }}
+              </p>
+
+              @if (step.timestamp) {
+                <p class="mt-1 text-xs text-slate-400">
+                  {{ formatDateTime(step.timestamp) }}
+                </p>
+              }
+            </div>
+          </li>
+        }
+      </ol>
+    </section>
+
+    <!-- Aviso si el riesgo ya no se detecta -->
+    @if (alert.riskCleared && alert.status !== 'Resuelta') {
+      <div class="rounded-lg border border-amber-200 bg-amber-50 p-4">
+        <p class="text-sm font-semibold text-amber-900">La condición de riesgo ya no se detecta</p>
+
+        <p class="mt-1 text-sm text-amber-800">
+          La alerta sigue abierta hasta que un supervisor gestione y confirme su resolución.
+        </p>
+      </div>
+    }
+
+    <!-- Información general -->
+    <section>
+      <h3 class="mb-3 text-sm font-semibold text-slate-900">Información del evento</h3>
+
+      <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div class="rounded-lg bg-slate-50 p-3">
+          <dt class="text-xs text-slate-500">Fecha y hora</dt>
+          <dd class="mt-1 text-sm font-medium text-slate-900">
+            {{ createdAtLabel() }}
+          </dd>
+        </div>
+
+        <div class="rounded-lg bg-slate-50 p-3">
+          <dt class="text-xs text-slate-500">Estado actual</dt>
+          <dd class="mt-1 text-sm font-medium text-slate-900">
+            {{ alert.status }}
+          </dd>
+        </div>
+
+        <div class="rounded-lg bg-slate-50 p-3">
+          <dt class="text-xs text-slate-500">Trabajador</dt>
+          <dd class="mt-1 text-sm font-medium text-slate-900">
+            {{ workerLabel() }}
+          </dd>
+        </div>
+
+        <div class="rounded-lg bg-slate-50 p-3">
+          <dt class="text-xs text-slate-500">Dispositivo</dt>
+          <dd class="mt-1 text-sm font-medium text-slate-900">
+            {{ deviceName() }}
+          </dd>
+        </div>
+
+        <div class="rounded-lg bg-slate-50 p-3">
+          <dt class="text-xs text-slate-500">Zona</dt>
+          <dd class="mt-1 text-sm font-medium text-slate-900">
+            {{ zoneLabel() }}
+          </dd>
+        </div>
+
+        <div class="rounded-lg bg-slate-50 p-3">
+          <dt class="text-xs text-slate-500">Responsable</dt>
+          <dd class="mt-1 text-sm font-medium text-slate-900">
+            {{ alert.owner || 'Sin asignar' }}
+          </dd>
+        </div>
+
+        @if (alert.ackAt != null) {
+          <div class="rounded-lg bg-slate-50 p-3">
+            <dt class="text-xs text-slate-500">Fecha de reconocimiento</dt>
+            <dd class="mt-1 text-sm font-medium text-slate-900">
+              {{ acknowledgedAtLabel() }}
+            </dd>
+          </div>
+        }
+
+        @if (alert.resolvedAt != null) {
+          <div class="rounded-lg bg-slate-50 p-3">
+            <dt class="text-xs text-slate-500">Fecha de resolución</dt>
+            <dd class="mt-1 text-sm font-medium text-slate-900">
+              {{ resolvedAtLabel() }}
+            </dd>
+          </div>
+        }
+      </dl>
+    </section>
+
+    <!-- Datos de gas y lectura -->
+    @if (gasLabel() !== '—' || alert.reading != null || alert.expoSec != null) {
+      <section class="rounded-xl border border-slate-200 p-4">
+        <h3 class="font-semibold text-slate-900">Lectura que originó la alerta</h3>
+
+        <div class="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div>
+            <p class="text-xs text-slate-500">Gas detectado</p>
+            <p class="mt-1 font-semibold text-slate-900">
+              {{ gasLabel() }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-xs text-slate-500">Lectura</p>
+            <p class="mt-1 font-semibold text-slate-900">
+              {{ readingLabel() }}
+            </p>
+          </div>
+
+          <div>
+            <p class="text-xs text-slate-500">Tiempo de exposición</p>
+            <p class="mt-1 font-semibold text-slate-900">
+              {{ exposureLabel() }}
+            </p>
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- Gestión de la alerta -->
+    @if (alert.status !== 'Resuelta') {
+      <section class="rounded-xl border border-slate-200 p-4">
+        <h3 class="font-semibold text-slate-900">Gestión y seguimiento</h3>
+
+        <p class="mt-1 text-sm text-slate-500">
+          Actualiza el estado de la alerta según las acciones realizadas.
+        </p>
+
+        @if (!canManage()) {
+          <p class="mt-4 rounded-lg bg-slate-50 p-3 text-sm text-slate-600">
+            No tienes permisos para gestionar esta alerta.
+          </p>
+        } @else {
+          <div class="mt-4 flex flex-wrap justify-end gap-2">
+            @if (alert.status === 'Nueva') {
+              <button
+                type="button"
+                class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+                [disabled]="saving()"
+                (click)="onAcknowledge()"
+              >
+                @if (saving()) {
+                  Procesando…
+                } @else {
+                  Reconocer alerta
+                }
+              </button>
+            }
+
+            @if (alert.status === 'Reconocida') {
+              <button
+                type="button"
+                class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+                [disabled]="saving()"
+                (click)="onStartAttention()"
+              >
+                @if (saving()) {
+                  Procesando…
+                } @else {
+                  Iniciar atención
+                }
+              </button>
+            }
+
+            @if (alert.status === 'En atención') {
+              <button
+                type="button"
+                class="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+                [disabled]="saving()"
+                (click)="onResolve()"
+              >
+                @if (saving()) {
+                  Procesando…
+                } @else {
+                  Marcar como resuelta
+                }
+              </button>
+            }
+          </div>
+        }
+      </section>
+    } @else {
+      <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-4">
+        <p class="font-semibold text-emerald-900">Alerta resuelta</p>
+        <p class="mt-1 text-sm text-emerald-800">
+          Esta alerta ya figura como resuelta en el sistema.
+        </p>
+      </div>
+    }
+  </section>
+}

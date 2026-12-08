@@ -1,0 +1,66 @@
+# 1 broker + 6 contenedores Velxio (uno por perfil de emergencia), todos en la misma red.
+# Uso:  docker compose up -d --remove-orphans
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: minesafe-mqtt
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+    networks:
+      minesafe-net:
+        aliases: [mosquitto]
+    restart: unless-stopped
+
+  velxio-p1-voladura:
+    image: ghcr.io/davidmonterocrespo24/velxio:master
+    container_name: velxio-p1-voladura
+    ports:
+      - "3081:80"     # perfil 1: Post-voladura (CO + NO2)
+    networks: [minesafe-net]
+    restart: unless-stopped
+
+  velxio-p2-h2s:
+    image: ghcr.io/davidmonterocrespo24/velxio:master
+    container_name: velxio-p2-h2s
+    ports:
+      - "3082:80"     # perfil 2: Acumulacion de H2S (aguas acidas)
+    networks: [minesafe-net]
+    restart: unless-stopped
+
+  velxio-p3-metano:
+    image: ghcr.io/davidmonterocrespo24/velxio:master
+    container_name: velxio-p3-metano
+    ports:
+      - "3083:80"     # perfil 3: Atmosfera explosiva (metano / LEL)
+    networks: [minesafe-net]
+    restart: unless-stopped
+
+  velxio-p4-deficiencia-o2:
+    image: ghcr.io/davidmonterocrespo24/velxio:master
+    container_name: velxio-p4-deficiencia-o2
+    ports:
+      - "3084:80"     # perfil 4: Deficiencia de oxigeno (aire viciado / blackdamp)
+    networks: [minesafe-net]
+    restart: unless-stopped
+
+  velxio-p5-incendio:
+    image: ghcr.io/davidmonterocrespo24/velxio:master
+    container_name: velxio-p5-incendio
+    ports:
+      - "3085:80"     # perfil 5: Incendio subterraneo
+    networks: [minesafe-net]
+    restart: unless-stopped
+
+  velxio-p6-ventilacion-diesel:
+    image: ghcr.io/davidmonterocrespo24/velxio:master
+    container_name: velxio-p6-ventilacion-diesel
+    ports:
+      - "3086:80"     # perfil 6: Falla de ventilacion + equipo diesel
+    networks: [minesafe-net]
+    restart: unless-stopped
+
+networks:
+  minesafe-net:
+    name: minesafe-net

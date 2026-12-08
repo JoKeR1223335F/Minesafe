@@ -1,0 +1,23 @@
+# EBS (gp3) para bases de datos como TimescaleDB (StatefulSet)
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: gp3
+provisioner: ebs.csi.aws.com
+parameters:
+  type: gp3
+  encrypted: "true"
+volumeBindingMode: WaitForFirstConsumer
+allowVolumeExpansion: true
+---
+# EFS para archivos compartidos (modelos .joblib de shp-ai)
+# Reemplaza EFS_ID_AQUI con: terraform output -raw efs_id  (stack 20-storage)
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: efs
+provisioner: efs.csi.aws.com
+parameters:
+  provisioningMode: efs-ap
+  fileSystemId: EFS_ID_AQUI
+  directoryPerms: "700"
