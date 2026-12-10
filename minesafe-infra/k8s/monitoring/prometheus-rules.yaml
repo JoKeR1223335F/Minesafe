@@ -1,0 +1,27 @@
+# Opcional: necesita Prometheus Operator y descubrir /metrics de los pods.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: minesafe
+spec:
+  groups:
+    - name: minesafe.edge
+      rules:
+        - alert: MineSafeEdgeSinMQTT
+          expr: (minesafe_mqtt_enabled == 1) and (minesafe_mqtt_connected == 0)
+          for: 1m
+          labels: { severity: critical }
+          annotations:
+            summary: "El Edge perdió su conexión con el broker MQTT"
+        - alert: MineSafeReplicaRetrasada
+          expr: minesafe_cloud_oldest_pending_seconds > 300
+          for: 2m
+          labels: { severity: warning }
+          annotations:
+            summary: "El Edge conserva datos pendientes de replicar desde hace más de cinco minutos"
+        - alert: MineSafeAlertasLocalesPendientes
+          expr: minesafe_edge_notifications_pending > 0
+          for: 1m
+          labels: { severity: critical }
+          annotations:
+            summary: "Hay notificaciones de alerta sin confirmar en el broker local"

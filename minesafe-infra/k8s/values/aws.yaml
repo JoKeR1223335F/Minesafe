@@ -1,0 +1,13 @@
+ingress:
+  host: aws.minesafe.example.test
+database:
+  embedded:
+    storageClass: minesafe-gp3
+nodeSelectors:
+  app:
+    minesafe.io/pool: app
+  analytics:
+    minesafe.io/pool: analytics
+workloads:
+  analytics:
+    enabled: true

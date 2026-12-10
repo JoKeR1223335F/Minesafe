@@ -1,0 +1,15 @@
+{
+  "time": "2026-12-08T12:00:00+00:00",
+  "worker_id": "550e8400-e29b-41d4-a716-446655440000",
+  "device_id": "23b8c1e9-3924-46de-beb1-3b9046685257",
+  "latitude": -15.350421,
+  "longitude": -75.149832,
+  "zone": "Mina",
+  "battery": 87,
+  "gas_co": 4.0,
+  "gas_h2s": 0.3,
+  "gas_o2": 20.8,
+  "temperature": 25.5,
+  "heart_rate": 78,
+  "status": "ok"
+}

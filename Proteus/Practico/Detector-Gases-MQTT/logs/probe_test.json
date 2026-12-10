@@ -1,0 +1,14 @@
+[
+  {
+    "ts": 1796523720.0845397,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "\"{\\\"device_id\\\":\\\"GAS-DETECTOR-001\\\",\\\"status\\\":\\\"TEST\\\"}\""
+  },
+  {
+    "ts": 1796523725.183705,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "\"{\\\"device_id\\\":\\\"GAS-DETECTOR-001\\\",\\\"status\\\":\\\"TEST\\\"}\""
+  }
+]

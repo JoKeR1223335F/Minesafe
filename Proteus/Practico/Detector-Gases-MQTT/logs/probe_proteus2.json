@@ -1,0 +1,14 @@
+[
+  {
+    "ts": 1796521609.9857225,
+    "topic": "Labcenter/Sample",
+    "qos": 1,
+    "payload": "\"Hello World: 0\""
+  },
+  {
+    "ts": 1796521617.4940476,
+    "topic": "Labcenter/Sample",
+    "qos": 1,
+    "payload": "\"Hello World: 1\""
+  }
+]

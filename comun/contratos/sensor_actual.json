@@ -1,0 +1,13 @@
+{
+  "time": "2026-12-08T12:00:00+00:00",
+  "sensor_id": "1535a1a2-1234-4ef0-9012-123456789abc",
+  "zone": "Mina",
+  "gas_co": 4.0,
+  "gas_h2s": 0.3,
+  "gas_ch4": 0.2,
+  "o2_level": 20.8,
+  "temperature": 25.5,
+  "humidity": 60.0,
+  "pm25": 20.0,
+  "noise": 75.0
+}

@@ -1,0 +1,320 @@
+[
+  {
+    "ts": 1796524709.6521034,
+    "topic": "industrial/devices/GAS-DETECTOR-001/status",
+    "qos": 1,
+    "payload": "{\"device_id\":\"GAS-DETECTOR-001\",\"status\":\"ONLINE\"}"
+  },
+  {
+    "ts": 1796524710.0016582,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":20.8,\"unit\":\"%\"},\"co\":{\"value\":4,\"unit\":\"ppm\"},\"h2s\":{\"value\":0.3,\"unit\":\"ppm\"},\"lel\":{\"value\":1,\"unit\":\"%\"},\"co2\":{\"value\":1475,\"unit\":\"ppm\"},\"no2\":{\"value\":0.1,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":35.5,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":25.5,\"unit\":\"C\"},\"heart_rate\":{\"value\":78,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524710.0407655,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/alerts",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"source\":\"PROTEUS\",\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524715.2846906,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":20.8,\"unit\":\"%\"},\"co\":{\"value\":4,\"unit\":\"ppm\"},\"h2s\":{\"value\":0.3,\"unit\":\"ppm\"},\"lel\":{\"value\":1,\"unit\":\"%\"},\"co2\":{\"value\":1475,\"unit\":\"ppm\"},\"no2\":{\"value\":0.1,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":35.5,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":25.5,\"unit\":\"C\"},\"heart_rate\":{\"value\":78,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524720.5524962,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":20.8,\"unit\":\"%\"},\"co\":{\"value\":4,\"unit\":\"ppm\"},\"h2s\":{\"value\":0.3,\"unit\":\"ppm\"},\"lel\":{\"value\":1,\"unit\":\"%\"},\"co2\":{\"value\":1475,\"unit\":\"ppm\"},\"no2\":{\"value\":0.1,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":35.5,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":25.5,\"unit\":\"C\"},\"heart_rate\":{\"value\":78,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524725.7984622,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":20.8,\"unit\":\"%\"},\"co\":{\"value\":4,\"unit\":\"ppm\"},\"h2s\":{\"value\":0.3,\"unit\":\"ppm\"},\"lel\":{\"value\":1,\"unit\":\"%\"},\"co2\":{\"value\":1475,\"unit\":\"ppm\"},\"no2\":{\"value\":0.1,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":35.5,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":25.5,\"unit\":\"C\"},\"heart_rate\":{\"value\":78,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524731.020891,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":19.0,\"unit\":\"%\"},\"co\":{\"value\":30,\"unit\":\"ppm\"},\"h2s\":{\"value\":6.5,\"unit\":\"ppm\"},\"lel\":{\"value\":12,\"unit\":\"%\"},\"co2\":{\"value\":6000,\"unit\":\"ppm\"},\"no2\":{\"value\":0.8,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":42.0,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":28.0,\"unit\":\"C\"},\"heart_rate\":{\"value\":92,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"WARNING\"}}"
+  },
+  {
+    "ts": 1796524731.0630236,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/alerts",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"source\":\"PROTEUS\",\"alarm\":{\"level\":\"WARNING\"}}"
+  },
+  {
+    "ts": 1796524736.3597589,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":19.0,\"unit\":\"%\"},\"co\":{\"value\":30,\"unit\":\"ppm\"},\"h2s\":{\"value\":6.5,\"unit\":\"ppm\"},\"lel\":{\"value\":12,\"unit\":\"%\"},\"co2\":{\"value\":6000,\"unit\":\"ppm\"},\"no2\":{\"value\":0.8,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":42.0,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":28.0,\"unit\":\"C\"},\"heart_rate\":{\"value\":92,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"WARNING\"}}"
+  },
+  {
+    "ts": 1796524741.6040869,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":19.0,\"unit\":\"%\"},\"co\":{\"value\":30,\"unit\":\"ppm\"},\"h2s\":{\"value\":6.5,\"unit\":\"ppm\"},\"lel\":{\"value\":12,\"unit\":\"%\"},\"co2\":{\"value\":6000,\"unit\":\"ppm\"},\"no2\":{\"value\":0.8,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":42.0,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":28.0,\"unit\":\"C\"},\"heart_rate\":{\"value\":92,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"WARNING\"}}"
+  },
+  {
+    "ts": 1796524746.8135593,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":17.5,\"unit\":\"%\"},\"co\":{\"value\":60,\"unit\":\"ppm\"},\"h2s\":{\"value\":12.0,\"unit\":\"ppm\"},\"lel\":{\"value\":25,\"unit\":\"%\"},\"co2\":{\"value\":32000,\"unit\":\"ppm\"},\"no2\":{\"value\":2.0,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":55.0,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":31.0,\"unit\":\"C\"},\"heart_rate\":{\"value\":110,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"DANGER\"}}"
+  },
+  {
+    "ts": 1796524746.8843067,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/alerts",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"source\":\"PROTEUS\",\"alarm\":{\"level\":\"DANGER\"}}"
+  },
+  {
+    "ts": 1796524752.1465065,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":17.5,\"unit\":\"%\"},\"co\":{\"value\":60,\"unit\":\"ppm\"},\"h2s\":{\"value\":12.0,\"unit\":\"ppm\"},\"lel\":{\"value\":25,\"unit\":\"%\"},\"co2\":{\"value\":32000,\"unit\":\"ppm\"},\"no2\":{\"value\":2.0,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":55.0,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":31.0,\"unit\":\"C\"},\"heart_rate\":{\"value\":110,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"DANGER\"}}"
+  },
+  {
+    "ts": 1796524757.4013247,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":20.8,\"unit\":\"%\"},\"co\":{\"value\":4,\"unit\":\"ppm\"},\"h2s\":{\"value\":0.3,\"unit\":\"ppm\"},\"lel\":{\"value\":1,\"unit\":\"%\"},\"co2\":{\"value\":1475,\"unit\":\"ppm\"},\"no2\":{\"value\":0.1,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":35.5,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":25.5,\"unit\":\"C\"},\"heart_rate\":{\"value\":78,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524757.4399586,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/alerts",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"source\":\"PROTEUS\",\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524762.6980667,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":20.8,\"unit\":\"%\"},\"co\":{\"value\":4,\"unit\":\"ppm\"},\"h2s\":{\"value\":0.3,\"unit\":\"ppm\"},\"lel\":{\"value\":1,\"unit\":\"%\"},\"co2\":{\"value\":1475,\"unit\":\"ppm\"},\"no2\":{\"value\":0.1,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":35.5,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":25.5,\"unit\":\"C\"},\"heart_rate\":{\"value\":78,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524768.0116181,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":20.8,\"unit\":\"%\"},\"co\":{\"value\":4,\"unit\":\"ppm\"},\"h2s\":{\"value\":0.3,\"unit\":\"ppm\"},\"lel\":{\"value\":1,\"unit\":\"%\"},\"co2\":{\"value\":1475,\"unit\":\"ppm\"},\"no2\":{\"value\":0.1,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":35.5,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":25.5,\"unit\":\"C\"},\"heart_rate\":{\"value\":78,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524773.2135594,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":20.8,\"unit\":\"%\"},\"co\":{\"value\":4,\"unit\":\"ppm\"},\"h2s\":{\"value\":0.3,\"unit\":\"ppm\"},\"lel\":{\"value\":1,\"unit\":\"%\"},\"co2\":{\"value\":1475,\"unit\":\"ppm\"},\"no2\":{\"value\":0.1,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":35.5,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":25.5,\"unit\":\"C\"},\"heart_rate\":{\"value\":78,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524778.4259536,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":19.0,\"unit\":\"%\"},\"co\":{\"value\":30,\"unit\":\"ppm\"},\"h2s\":{\"value\":6.5,\"unit\":\"ppm\"},\"lel\":{\"value\":12,\"unit\":\"%\"},\"co2\":{\"value\":6000,\"unit\":\"ppm\"},\"no2\":{\"value\":0.8,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":42.0,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":28.0,\"unit\":\"C\"},\"heart_rate\":{\"value\":92,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"WARNING\"}}"
+  },
+  {
+    "ts": 1796524778.5029519,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/alerts",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"source\":\"PROTEUS\",\"alarm\":{\"level\":\"WARNING\"}}"
+  },
+  {
+    "ts": 1796524783.7070549,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":19.0,\"unit\":\"%\"},\"co\":{\"value\":30,\"unit\":\"ppm\"},\"h2s\":{\"value\":6.5,\"unit\":\"ppm\"},\"lel\":{\"value\":12,\"unit\":\"%\"},\"co2\":{\"value\":6000,\"unit\":\"ppm\"},\"no2\":{\"value\":0.8,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":42.0,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":28.0,\"unit\":\"C\"},\"heart_rate\":{\"value\":92,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"WARNING\"}}"
+  },
+  {
+    "ts": 1796524789.0344653,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":19.0,\"unit\":\"%\"},\"co\":{\"value\":30,\"unit\":\"ppm\"},\"h2s\":{\"value\":6.5,\"unit\":\"ppm\"},\"lel\":{\"value\":12,\"unit\":\"%\"},\"co2\":{\"value\":6000,\"unit\":\"ppm\"},\"no2\":{\"value\":0.8,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":42.0,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":28.0,\"unit\":\"C\"},\"heart_rate\":{\"value\":92,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"WARNING\"}}"
+  },
+  {
+    "ts": 1796524794.278931,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":17.5,\"unit\":\"%\"},\"co\":{\"value\":60,\"unit\":\"ppm\"},\"h2s\":{\"value\":12.0,\"unit\":\"ppm\"},\"lel\":{\"value\":25,\"unit\":\"%\"},\"co2\":{\"value\":32000,\"unit\":\"ppm\"},\"no2\":{\"value\":2.0,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":55.0,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":31.0,\"unit\":\"C\"},\"heart_rate\":{\"value\":110,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"DANGER\"}}"
+  },
+  {
+    "ts": 1796524794.3231013,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/alerts",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"source\":\"PROTEUS\",\"alarm\":{\"level\":\"DANGER\"}}"
+  },
+  {
+    "ts": 1796524799.5693147,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":17.5,\"unit\":\"%\"},\"co\":{\"value\":60,\"unit\":\"ppm\"},\"h2s\":{\"value\":12.0,\"unit\":\"ppm\"},\"lel\":{\"value\":25,\"unit\":\"%\"},\"co2\":{\"value\":32000,\"unit\":\"ppm\"},\"no2\":{\"value\":2.0,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":55.0,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":31.0,\"unit\":\"C\"},\"heart_rate\":{\"value\":110,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"DANGER\"}}"
+  },
+  {
+    "ts": 1796524804.8334672,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":20.8,\"unit\":\"%\"},\"co\":{\"value\":4,\"unit\":\"ppm\"},\"h2s\":{\"value\":0.3,\"unit\":\"ppm\"},\"lel\":{\"value\":1,\"unit\":\"%\"},\"co2\":{\"value\":1475,\"unit\":\"ppm\"},\"no2\":{\"value\":0.1,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":35.5,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":25.5,\"unit\":\"C\"},\"heart_rate\":{\"value\":78,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524804.904096,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/alerts",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"source\":\"PROTEUS\",\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524810.202784,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":20.8,\"unit\":\"%\"},\"co\":{\"value\":4,\"unit\":\"ppm\"},\"h2s\":{\"value\":0.3,\"unit\":\"ppm\"},\"lel\":{\"value\":1,\"unit\":\"%\"},\"co2\":{\"value\":1475,\"unit\":\"ppm\"},\"no2\":{\"value\":0.1,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":35.5,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":25.5,\"unit\":\"C\"},\"heart_rate\":{\"value\":78,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524815.4464703,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":20.8,\"unit\":\"%\"},\"co\":{\"value\":4,\"unit\":\"ppm\"},\"h2s\":{\"value\":0.3,\"unit\":\"ppm\"},\"lel\":{\"value\":1,\"unit\":\"%\"},\"co2\":{\"value\":1475,\"unit\":\"ppm\"},\"no2\":{\"value\":0.1,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":35.5,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":25.5,\"unit\":\"C\"},\"heart_rate\":{\"value\":78,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524820.7089274,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":20.8,\"unit\":\"%\"},\"co\":{\"value\":4,\"unit\":\"ppm\"},\"h2s\":{\"value\":0.3,\"unit\":\"ppm\"},\"lel\":{\"value\":1,\"unit\":\"%\"},\"co2\":{\"value\":1475,\"unit\":\"ppm\"},\"no2\":{\"value\":0.1,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":35.5,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":25.5,\"unit\":\"C\"},\"heart_rate\":{\"value\":78,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524825.9206076,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":19.0,\"unit\":\"%\"},\"co\":{\"value\":30,\"unit\":\"ppm\"},\"h2s\":{\"value\":6.5,\"unit\":\"ppm\"},\"lel\":{\"value\":12,\"unit\":\"%\"},\"co2\":{\"value\":6000,\"unit\":\"ppm\"},\"no2\":{\"value\":0.8,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":42.0,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":28.0,\"unit\":\"C\"},\"heart_rate\":{\"value\":92,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"WARNING\"}}"
+  },
+  {
+    "ts": 1796524825.9727077,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/alerts",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"source\":\"PROTEUS\",\"alarm\":{\"level\":\"WARNING\"}}"
+  },
+  {
+    "ts": 1796524831.295247,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":19.0,\"unit\":\"%\"},\"co\":{\"value\":30,\"unit\":\"ppm\"},\"h2s\":{\"value\":6.5,\"unit\":\"ppm\"},\"lel\":{\"value\":12,\"unit\":\"%\"},\"co2\":{\"value\":6000,\"unit\":\"ppm\"},\"no2\":{\"value\":0.8,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":42.0,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":28.0,\"unit\":\"C\"},\"heart_rate\":{\"value\":92,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"WARNING\"}}"
+  },
+  {
+    "ts": 1796524836.5474317,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":19.0,\"unit\":\"%\"},\"co\":{\"value\":30,\"unit\":\"ppm\"},\"h2s\":{\"value\":6.5,\"unit\":\"ppm\"},\"lel\":{\"value\":12,\"unit\":\"%\"},\"co2\":{\"value\":6000,\"unit\":\"ppm\"},\"no2\":{\"value\":0.8,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":42.0,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":28.0,\"unit\":\"C\"},\"heart_rate\":{\"value\":92,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"WARNING\"}}"
+  },
+  {
+    "ts": 1796524841.758536,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":17.5,\"unit\":\"%\"},\"co\":{\"value\":60,\"unit\":\"ppm\"},\"h2s\":{\"value\":12.0,\"unit\":\"ppm\"},\"lel\":{\"value\":25,\"unit\":\"%\"},\"co2\":{\"value\":32000,\"unit\":\"ppm\"},\"no2\":{\"value\":2.0,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":55.0,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":31.0,\"unit\":\"C\"},\"heart_rate\":{\"value\":110,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"DANGER\"}}"
+  },
+  {
+    "ts": 1796524841.8103867,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/alerts",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"source\":\"PROTEUS\",\"alarm\":{\"level\":\"DANGER\"}}"
+  },
+  {
+    "ts": 1796524847.062035,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":17.5,\"unit\":\"%\"},\"co\":{\"value\":60,\"unit\":\"ppm\"},\"h2s\":{\"value\":12.0,\"unit\":\"ppm\"},\"lel\":{\"value\":25,\"unit\":\"%\"},\"co2\":{\"value\":32000,\"unit\":\"ppm\"},\"no2\":{\"value\":2.0,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":55.0,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":31.0,\"unit\":\"C\"},\"heart_rate\":{\"value\":110,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"DANGER\"}}"
+  },
+  {
+    "ts": 1796524852.3004596,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":20.8,\"unit\":\"%\"},\"co\":{\"value\":4,\"unit\":\"ppm\"},\"h2s\":{\"value\":0.3,\"unit\":\"ppm\"},\"lel\":{\"value\":1,\"unit\":\"%\"},\"co2\":{\"value\":1475,\"unit\":\"ppm\"},\"no2\":{\"value\":0.1,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":35.5,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":25.5,\"unit\":\"C\"},\"heart_rate\":{\"value\":78,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524852.3396766,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/alerts",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"source\":\"PROTEUS\",\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524857.681865,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":20.8,\"unit\":\"%\"},\"co\":{\"value\":4,\"unit\":\"ppm\"},\"h2s\":{\"value\":0.3,\"unit\":\"ppm\"},\"lel\":{\"value\":1,\"unit\":\"%\"},\"co2\":{\"value\":1475,\"unit\":\"ppm\"},\"no2\":{\"value\":0.1,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":35.5,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":25.5,\"unit\":\"C\"},\"heart_rate\":{\"value\":78,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524862.939047,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":20.8,\"unit\":\"%\"},\"co\":{\"value\":4,\"unit\":\"ppm\"},\"h2s\":{\"value\":0.3,\"unit\":\"ppm\"},\"lel\":{\"value\":1,\"unit\":\"%\"},\"co2\":{\"value\":1475,\"unit\":\"ppm\"},\"no2\":{\"value\":0.1,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":35.5,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":25.5,\"unit\":\"C\"},\"heart_rate\":{\"value\":78,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524868.216922,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":20.8,\"unit\":\"%\"},\"co\":{\"value\":4,\"unit\":\"ppm\"},\"h2s\":{\"value\":0.3,\"unit\":\"ppm\"},\"lel\":{\"value\":1,\"unit\":\"%\"},\"co2\":{\"value\":1475,\"unit\":\"ppm\"},\"no2\":{\"value\":0.1,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":35.5,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":25.5,\"unit\":\"C\"},\"heart_rate\":{\"value\":78,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524873.4699757,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":19.0,\"unit\":\"%\"},\"co\":{\"value\":30,\"unit\":\"ppm\"},\"h2s\":{\"value\":6.5,\"unit\":\"ppm\"},\"lel\":{\"value\":12,\"unit\":\"%\"},\"co2\":{\"value\":6000,\"unit\":\"ppm\"},\"no2\":{\"value\":0.8,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":42.0,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":28.0,\"unit\":\"C\"},\"heart_rate\":{\"value\":92,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"WARNING\"}}"
+  },
+  {
+    "ts": 1796524873.539562,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/alerts",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"source\":\"PROTEUS\",\"alarm\":{\"level\":\"WARNING\"}}"
+  },
+  {
+    "ts": 1796524878.746123,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":19.0,\"unit\":\"%\"},\"co\":{\"value\":30,\"unit\":\"ppm\"},\"h2s\":{\"value\":6.5,\"unit\":\"ppm\"},\"lel\":{\"value\":12,\"unit\":\"%\"},\"co2\":{\"value\":6000,\"unit\":\"ppm\"},\"no2\":{\"value\":0.8,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":42.0,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":28.0,\"unit\":\"C\"},\"heart_rate\":{\"value\":92,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"WARNING\"}}"
+  },
+  {
+    "ts": 1796524884.0040452,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":19.0,\"unit\":\"%\"},\"co\":{\"value\":30,\"unit\":\"ppm\"},\"h2s\":{\"value\":6.5,\"unit\":\"ppm\"},\"lel\":{\"value\":12,\"unit\":\"%\"},\"co2\":{\"value\":6000,\"unit\":\"ppm\"},\"no2\":{\"value\":0.8,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":42.0,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":28.0,\"unit\":\"C\"},\"heart_rate\":{\"value\":92,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"WARNING\"}}"
+  },
+  {
+    "ts": 1796524889.2346222,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":17.5,\"unit\":\"%\"},\"co\":{\"value\":60,\"unit\":\"ppm\"},\"h2s\":{\"value\":12.0,\"unit\":\"ppm\"},\"lel\":{\"value\":25,\"unit\":\"%\"},\"co2\":{\"value\":32000,\"unit\":\"ppm\"},\"no2\":{\"value\":2.0,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":55.0,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":31.0,\"unit\":\"C\"},\"heart_rate\":{\"value\":110,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"DANGER\"}}"
+  },
+  {
+    "ts": 1796524889.312408,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/alerts",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"source\":\"PROTEUS\",\"alarm\":{\"level\":\"DANGER\"}}"
+  },
+  {
+    "ts": 1796524894.6298156,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":17.5,\"unit\":\"%\"},\"co\":{\"value\":60,\"unit\":\"ppm\"},\"h2s\":{\"value\":12.0,\"unit\":\"ppm\"},\"lel\":{\"value\":25,\"unit\":\"%\"},\"co2\":{\"value\":32000,\"unit\":\"ppm\"},\"no2\":{\"value\":2.0,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":55.0,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":31.0,\"unit\":\"C\"},\"heart_rate\":{\"value\":110,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"DANGER\"}}"
+  },
+  {
+    "ts": 1796524899.8693287,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":20.8,\"unit\":\"%\"},\"co\":{\"value\":4,\"unit\":\"ppm\"},\"h2s\":{\"value\":0.3,\"unit\":\"ppm\"},\"lel\":{\"value\":1,\"unit\":\"%\"},\"co2\":{\"value\":1475,\"unit\":\"ppm\"},\"no2\":{\"value\":0.1,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":35.5,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":25.5,\"unit\":\"C\"},\"heart_rate\":{\"value\":78,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524899.9440415,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/alerts",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"source\":\"PROTEUS\",\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524905.1715794,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":20.8,\"unit\":\"%\"},\"co\":{\"value\":4,\"unit\":\"ppm\"},\"h2s\":{\"value\":0.3,\"unit\":\"ppm\"},\"lel\":{\"value\":1,\"unit\":\"%\"},\"co2\":{\"value\":1475,\"unit\":\"ppm\"},\"no2\":{\"value\":0.1,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":35.5,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":25.5,\"unit\":\"C\"},\"heart_rate\":{\"value\":78,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"SAFE\"}}"
+  },
+  {
+    "ts": 1796524910.382786,
+    "topic": "industrial/workers/550e8400-e29b-41d4-a716-446655440000/telemetry",
+    "qos": 1,
+    "payload": "{\"worker_uuid\":\"550e8400-e29b-41d4-a716-446655440000\",\"device_id\":\"GAS-DETECTOR-001\",\"device_type\":\"MULTIGAS\",\"status\":\"ACTIVE\",\"source\":\"PROTEUS\",\"measurements\":{\"o2\":{\"value\":20.8,\"unit\":\"%\"},\"co\":{\"value\":4,\"unit\":\"ppm\"},\"h2s\":{\"value\":0.3,\"unit\":\"ppm\"},\"lel\":{\"value\":1,\"unit\":\"%\"},\"co2\":{\"value\":1475,\"unit\":\"ppm\"},\"no2\":{\"value\":0.1,\"unit\":\"ppm\"},\"gas_temperature\":{\"value\":35.5,\"unit\":\"C\"},\"ambient_temperature\":{\"value\":25.5,\"unit\":\"C\"},\"heart_rate\":{\"value\":78,\"unit\":\"BPM\"}},\"alarm\":{\"level\":\"SAFE\"}}"
+  }
+]

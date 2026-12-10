@@ -1,0 +1,718 @@
+{
+  "metadata": {
+    "version": "20261209T022252Z",
+    "feature_version": "causal-core-gases-v1",
+    "synthetic": true,
+    "horizons": [
+      5,
+      10,
+      15
+    ],
+    "dataset_sha256": "a87f4da75bd5b92185b96407abe2cf298b93e5e1d7def0e411c3b6ac12eb6fc4",
+    "versions": {
+      "python": "3.12.10",
+      "sklearn": "1.7.2",
+      "numpy": "2.5.5",
+      "pandas": "2.3.3"
+    },
+    "split": "global chronological 60/10/10/20; purged boundaries; no interpolation",
+    "purge_minutes": 60.0,
+    "boundaries": [
+      "2026-08-28T00:00:00+00:00",
+      "2026-09-01T12:00:00+00:00",
+      "2026-09-06T00:00:00+00:00"
+    ],
+    "input_domain": "fixed sensor, 31 consecutive closed minutes, CO/H2S/O2",
+    "material_identification": "not_evaluated"
+  },
+  "forecast": {
+    "co:5": {
+      "classifiers": {
+        "boosting": {
+          "rows": 9913,
+          "brier": 0.006261433318662187,
+          "average_precision": 0.02600086770729092
+        },
+        "logistic": {
+          "rows": 9913,
+          "brier": 0.0008803110801375302,
+          "average_precision": 0.7957573004619182
+        },
+        "random_forest": {
+          "rows": 9913,
+          "brier": 0.000876311321246857,
+          "average_precision": 0.7599733853540709
+        }
+      },
+      "validation_classifiers": {
+        "boosting": {
+          "rows": 4961,
+          "brier": 0.004804953780783901,
+          "average_precision": 0.08067738173462861
+        },
+        "logistic": {
+          "rows": 4961,
+          "brier": 0.0009880366957341318,
+          "average_precision": 0.6944398747183415
+        },
+        "random_forest": {
+          "rows": 4961,
+          "brier": 0.001089576588885721,
+          "average_precision": 0.6370899493582917
+        }
+      },
+      "selected_classifier": "logistic",
+      "selected_calibrated": {
+        "rows": 9913,
+        "brier": 0.0008449264603318615,
+        "average_precision": 0.7957573004619184
+      },
+      "decision_threshold": 0.6873157668634264,
+      "gpr_kernel": "matern",
+      "gpr_train_rows": 500,
+      "forecast": {
+        "all": {
+          "rows": 10000,
+          "gpr_mae": 0.5801461182389498,
+          "boosting_mae": 0.4529140238009757,
+          "persistence_mae": 0.6467231000000001,
+          "coverage95": 0.9488,
+          "mean_width95": 2.9643435433139875
+        },
+        "before_crossing": {
+          "rows": 21,
+          "gpr_mae": 7.687953445212072,
+          "boosting_mae": 7.278665298340259,
+          "persistence_mae": 12.923380952380953,
+          "coverage95": 0.3333333333333333,
+          "mean_width95": 3.698946697813549
+        }
+      },
+      "events": {
+        "events": 75,
+        "detected": 51,
+        "recall": 0.68,
+        "lead_median_min": 2.0,
+        "false_alarms_per_sensor_day": 0.05583559519193486
+      }
+    },
+    "co:10": {
+      "classifiers": {
+        "boosting": {
+          "rows": 9907,
+          "brier": 0.00629975287492246,
+          "average_precision": 0.39482361251118225
+        },
+        "logistic": {
+          "rows": 9907,
+          "brier": 0.0019200416371261092,
+          "average_precision": 0.7841131148641337
+        },
+        "random_forest": {
+          "rows": 9907,
+          "brier": 0.0019319323690091545,
+          "average_precision": 0.7756419182225266
+        }
+      },
+      "validation_classifiers": {
+        "boosting": {
+          "rows": 4961,
+          "brier": 0.004987635046053506,
+          "average_precision": 0.26641930799019775
+        },
+        "logistic": {
+          "rows": 4961,
+          "brier": 0.003005834989124138,
+          "average_precision": 0.4310545312603738
+        },
+        "random_forest": {
+          "rows": 4961,
+          "brier": 0.0028999242681404325,
+          "average_precision": 0.44054701097235854
+        }
+      },
+      "selected_classifier": "random_forest",
+      "selected_calibrated": {
+        "rows": 9907,
+        "brier": 0.002068566749585753,
+        "average_precision": 0.7756419182225267
+      },
+      "decision_threshold": 0.3986390260261858,
+      "gpr_kernel": "matern",
+      "gpr_train_rows": 500,
+      "forecast": {
+        "all": {
+          "rows": 10000,
+          "gpr_mae": 1.3128067535735102,
+          "boosting_mae": 0.6692718727763058,
+          "persistence_mae": 1.0123162,
+          "coverage95": 0.942,
+          "mean_width95": 5.626535259361026
+        },
+        "before_crossing": {
+          "rows": 50,
+          "gpr_mae": 13.279077423447136,
+          "boosting_mae": 13.044365509538233,
+          "persistence_mae": 25.448219999999996,
+          "coverage95": 0.2,
+          "mean_width95": 6.508069875470366
+        }
+      },
+      "events": {
+        "events": 75,
+        "detected": 60,
+        "recall": 0.8,
+        "lead_median_min": 6.0,
+        "false_alarms_per_sensor_day": 0.12102404965089215
+      }
+    },
+    "co:15": {
+      "classifiers": {
+        "boosting": {
+          "rows": 9897,
+          "brier": 0.004759111321789921,
+          "average_precision": 0.471730624792044
+        },
+        "logistic": {
+          "rows": 9897,
+          "brier": 0.0034891618395497814,
+          "average_precision": 0.6161240676112038
+        },
+        "random_forest": {
+          "rows": 9897,
+          "brier": 0.0034845600690293402,
+          "average_precision": 0.6214599714753908
+        }
+      },
+      "validation_classifiers": {
+        "boosting": {
+          "rows": 4961,
+          "brier": 0.004554683886132495,
+          "average_precision": 0.2910170831788542
+        },
+        "logistic": {
+          "rows": 4961,
+          "brier": 0.004085831108607941,
+          "average_precision": 0.3889444847271089
+        },
+        "random_forest": {
+          "rows": 4961,
+          "brier": 0.00395688109268859,
+          "average_precision": 0.41073394535524327
+        }
+      },
+      "selected_classifier": "random_forest",
+      "selected_calibrated": {
+        "rows": 9897,
+        "brier": 0.0036765339326961313,
+        "average_precision": 0.6214599714753906
+      },
+      "decision_threshold": 0.2663102260538385,
+      "gpr_kernel": "rbf",
+      "gpr_train_rows": 500,
+      "forecast": {
+        "all": {
+          "rows": 10000,
+          "gpr_mae": 1.9085708907908225,
+          "boosting_mae": 0.8405085300879278,
+          "persistence_mae": 1.2496961,
+          "coverage95": 0.9365,
+          "mean_width95": 7.996611866136732
+        },
+        "before_crossing": {
+          "rows": 65,
+          "gpr_mae": 21.919829814359435,
+          "boosting_mae": 17.06949535136595,
+          "persistence_mae": 30.149784615384615,
+          "coverage95": 0.13846153846153847,
+          "mean_width95": 11.502838782014512
+        }
+      },
+      "events": {
+        "events": 75,
+        "detected": 61,
+        "recall": 0.8133333333333334,
+        "lead_median_min": 8.0,
+        "false_alarms_per_sensor_day": 0.19557625145518046
+      }
+    },
+    "h2s:5": {
+      "classifiers": {
+        "boosting": {
+          "rows": 9939,
+          "brier": 0.0028949810254911305,
+          "average_precision": 0.13025534709093892
+        },
+        "logistic": {
+          "rows": 9939,
+          "brier": 0.0004450133657603851,
+          "average_precision": 0.9411705220161104
+        },
+        "random_forest": {
+          "rows": 9939,
+          "brier": 0.0005502590485106957,
+          "average_precision": 0.8781330572448995
+        }
+      },
+      "validation_classifiers": {
+        "boosting": {
+          "rows": 4972,
+          "brier": 0.004998245921017806,
+          "average_precision": 0.0022123893805309734
+        },
+        "logistic": {
+          "rows": 4972,
+          "brier": 0.0005333056961036787,
+          "average_precision": 0.9590909090909092
+        },
+        "random_forest": {
+          "rows": 4972,
+          "brier": 0.0006865752032546044,
+          "average_precision": 0.9595404595404595
+        }
+      },
+      "selected_classifier": "random_forest",
+      "selected_calibrated": {
+        "rows": 9939,
+        "brier": 0.001224755865538705,
+        "average_precision": 0.8781330572448993
+      },
+      "decision_threshold": 0.0903206999000629,
+      "gpr_kernel": "matern",
+      "gpr_train_rows": 500,
+      "forecast": {
+        "all": {
+          "rows": 10000,
+          "gpr_mae": 0.247859308839504,
+          "boosting_mae": 0.08474191069787085,
+          "persistence_mae": 0.12346999999999998,
+          "coverage95": 0.9542,
+          "mean_width95": 1.8180077841351725
+        },
+        "before_crossing": {
+          "rows": 20,
+          "gpr_mae": 1.7259371631545322,
+          "boosting_mae": 1.2670363960405862,
+          "persistence_mae": 4.53505,
+          "coverage95": 0.7,
+          "mean_width95": 4.022510125295052
+        }
+      },
+      "events": {
+        "events": 54,
+        "detected": 47,
+        "recall": 0.8703703703703703,
+        "lead_median_min": 5.0,
+        "false_alarms_per_sensor_day": 0.05583559519193486
+      }
+    },
+    "h2s:10": {
+      "classifiers": {
+        "boosting": {
+          "rows": 9930,
+          "brier": 0.028632365564591686,
+          "average_precision": 0.044135222111625065
+        },
+        "logistic": {
+          "rows": 9930,
+          "brier": 0.001258698964466072,
+          "average_precision": 0.7608462828816653
+        },
+        "random_forest": {
+          "rows": 9930,
+          "brier": 0.0012372440909981435,
+          "average_precision": 0.7283881340981009
+        }
+      },
+      "validation_classifiers": {
+        "boosting": {
+          "rows": 4972,
+          "brier": 0.026300622199782336,
+          "average_precision": 0.019123797484312862
+        },
+        "logistic": {
+          "rows": 4972,
+          "brier": 0.0012650101098246093,
+          "average_precision": 0.8179697300434509
+        },
+        "random_forest": {
+          "rows": 4972,
+          "brier": 0.00173671555128266,
+          "average_precision": 0.6985236217615607
+        }
+      },
+      "selected_classifier": "logistic",
+      "selected_calibrated": {
+        "rows": 9930,
+        "brier": 0.001480971534621043,
+        "average_precision": 0.7608462828816652
+      },
+      "decision_threshold": 0.3231218872143098,
+      "gpr_kernel": "matern",
+      "gpr_train_rows": 500,
+      "forecast": {
+        "all": {
+          "rows": 10000,
+          "gpr_mae": 0.1947774031865109,
+          "boosting_mae": 0.13684347046033263,
+          "persistence_mae": 0.2156908,
+          "coverage95": 0.9484,
+          "mean_width95": 0.948730305048998
+        },
+        "before_crossing": {
+          "rows": 32,
+          "gpr_mae": 3.405284075996679,
+          "boosting_mae": 4.207573839381873,
+          "persistence_mae": 8.50490625,
+          "coverage95": 0.5625,
+          "mean_width95": 2.5853352366116265
+        }
+      },
+      "events": {
+        "events": 54,
+        "detected": 47,
+        "recall": 0.8703703703703703,
+        "lead_median_min": 7.0,
+        "false_alarms_per_sensor_day": 0.05585725368502715
+      }
+    },
+    "h2s:15": {
+      "classifiers": {
+        "boosting": {
+          "rows": 9936,
+          "brier": 0.007499134234494538,
+          "average_precision": 0.23226280723661477
+        },
+        "logistic": {
+          "rows": 9936,
+          "brier": 0.0025120956924488003,
+          "average_precision": 0.7180438699345212
+        },
+        "random_forest": {
+          "rows": 9936,
+          "brier": 0.0024380058239375974,
+          "average_precision": 0.6844355320949387
+        }
+      },
+      "validation_classifiers": {
+        "boosting": {
+          "rows": 4972,
+          "brier": 0.0076746663392457054,
+          "average_precision": 0.23707303702404395
+        },
+        "logistic": {
+          "rows": 4972,
+          "brier": 0.0020294700724560167,
+          "average_precision": 0.774980574096552
+        },
+        "random_forest": {
+          "rows": 4972,
+          "brier": 0.0023698264753254116,
+          "average_precision": 0.7122082550196257
+        }
+      },
+      "selected_classifier": "logistic",
+      "selected_calibrated": {
+        "rows": 9936,
+        "brier": 0.0026435985681280425,
+        "average_precision": 0.7180438699345213
+      },
+      "decision_threshold": 0.12284537010647532,
+      "gpr_kernel": "matern",
+      "gpr_train_rows": 500,
+      "forecast": {
+        "all": {
+          "rows": 10000,
+          "gpr_mae": 0.4562082678008737,
+          "boosting_mae": 0.1853792668658409,
+          "persistence_mae": 0.28529990000000005,
+          "coverage95": 0.9429,
+          "mean_width95": 3.0706052946123727
+        },
+        "before_crossing": {
+          "rows": 55,
+          "gpr_mae": 7.224343385780318,
+          "boosting_mae": 7.165651375039161,
+          "persistence_mae": 10.051672727272727,
+          "coverage95": 0.4,
+          "mean_width95": 6.750599057525074
+        }
+      },
+      "events": {
+        "events": 54,
+        "detected": 50,
+        "recall": 0.9259259259259259,
+        "lead_median_min": 11.5,
+        "false_alarms_per_sensor_day": 0.13969732246798602
+      }
+    },
+    "o2:5": {
+      "classifiers": {
+        "boosting": {
+          "rows": 9973,
+          "brier": 0.00402502146896719,
+          "average_precision": 0.06762927493408093
+        },
+        "logistic": {
+          "rows": 9973,
+          "brier": 0.0004033814322670105,
+          "average_precision": 0.705046633687188
+        },
+        "random_forest": {
+          "rows": 9973,
+          "brier": 0.0005267066158808314,
+          "average_precision": 0.6136341455262542
+        }
+      },
+      "validation_classifiers": {
+        "boosting": {
+          "rows": 4994,
+          "brier": 0.004916320970965435,
+          "average_precision": 0.023192178180254045
+        },
+        "logistic": {
+          "rows": 4994,
+          "brier": 0.0001481725365942574,
+          "average_precision": 1.0
+        },
+        "random_forest": {
+          "rows": 4994,
+          "brier": 0.00018113956784934733,
+          "average_precision": 1.0
+        }
+      },
+      "selected_classifier": "logistic",
+      "selected_calibrated": {
+        "rows": 9973,
+        "brier": 0.0004085955127443968,
+        "average_precision": 0.705046633687188
+      },
+      "decision_threshold": 0.5171473148333319,
+      "gpr_kernel": "matern",
+      "gpr_train_rows": 500,
+      "forecast": {
+        "all": {
+          "rows": 10000,
+          "gpr_mae": 0.04247699073428011,
+          "boosting_mae": 0.036813059980317885,
+          "persistence_mae": 0.040751599999999985,
+          "coverage95": 0.9616,
+          "mean_width95": 0.21298824651399045
+        },
+        "before_crossing": {
+          "rows": 10,
+          "gpr_mae": 1.2341547870401905,
+          "boosting_mae": 1.2907973593588273,
+          "persistence_mae": 1.5513000000000001,
+          "coverage95": 0.3,
+          "mean_width95": 0.3305222592854403
+        }
+      },
+      "events": {
+        "events": 22,
+        "detected": 14,
+        "recall": 0.6363636363636364,
+        "lead_median_min": 3.0,
+        "false_alarms_per_sensor_day": 0.009305932531989143
+      }
+    },
+    "o2:10": {
+      "classifiers": {
+        "boosting": {
+          "rows": 9966,
+          "brier": 0.007683219800464896,
+          "average_precision": 0.053265695260615725
+        },
+        "logistic": {
+          "rows": 9966,
+          "brier": 0.0009650231948467213,
+          "average_precision": 0.591429401142618
+        },
+        "random_forest": {
+          "rows": 9966,
+          "brier": 0.0010004850337296557,
+          "average_precision": 0.5963721352752784
+        }
+      },
+      "validation_classifiers": {
+        "boosting": {
+          "rows": 4994,
+          "brier": 0.0061484341904931026,
+          "average_precision": 0.10530303030303031
+        },
+        "logistic": {
+          "rows": 4994,
+          "brier": 0.00037829284849787284,
+          "average_precision": 0.9166666666666666
+        },
+        "random_forest": {
+          "rows": 4994,
+          "brier": 0.0003029197930774366,
+          "average_precision": 1.0
+        }
+      },
+      "selected_classifier": "random_forest",
+      "selected_calibrated": {
+        "rows": 9966,
+        "brier": 0.00130684598857067,
+        "average_precision": 0.5963721352752784
+      },
+      "decision_threshold": 0.23931404451083343,
+      "gpr_kernel": "matern",
+      "gpr_train_rows": 500,
+      "forecast": {
+        "all": {
+          "rows": 10000,
+          "gpr_mae": 0.0639215529602995,
+          "boosting_mae": 0.05006394275077986,
+          "persistence_mae": 0.061077699999999985,
+          "coverage95": 0.9576,
+          "mean_width95": 0.31206691004153225
+        },
+        "before_crossing": {
+          "rows": 19,
+          "gpr_mae": 1.6934361430267149,
+          "boosting_mae": 1.5061108021318521,
+          "persistence_mae": 2.1028421052631576,
+          "coverage95": 0.10526315789473684,
+          "mean_width95": 0.5203199765976037
+        }
+      },
+      "events": {
+        "events": 22,
+        "detected": 14,
+        "recall": 0.6363636363636364,
+        "lead_median_min": 5.0,
+        "false_alarms_per_sensor_day": 0.018619084561675717
+      }
+    },
+    "o2:15": {
+      "classifiers": {
+        "boosting": {
+          "rows": 9965,
+          "brier": 0.005236902303532243,
+          "average_precision": 0.11504261243043515
+        },
+        "logistic": {
+          "rows": 9965,
+          "brier": 0.001513635485502175,
+          "average_precision": 0.5788835307406779
+        },
+        "random_forest": {
+          "rows": 9965,
+          "brier": 0.0015441830989392706,
+          "average_precision": 0.5598624634652278
+        }
+      },
+      "validation_classifiers": {
+        "boosting": {
+          "rows": 4994,
+          "brier": 0.0033946029103474164,
+          "average_precision": 0.27521437002917243
+        },
+        "logistic": {
+          "rows": 4994,
+          "brier": 0.0009602924137583399,
+          "average_precision": 0.5537585266393766
+        },
+        "random_forest": {
+          "rows": 4994,
+          "brier": 0.0009810769845405918,
+          "average_precision": 0.6432576234338349
+        }
+      },
+      "selected_classifier": "random_forest",
+      "selected_calibrated": {
+        "rows": 9965,
+        "brier": 0.0023292599119268767,
+        "average_precision": 0.5598624634652278
+      },
+      "decision_threshold": 0.14983581239881194,
+      "gpr_kernel": "matern",
+      "gpr_train_rows": 500,
+      "forecast": {
+        "all": {
+          "rows": 10000,
+          "gpr_mae": 0.08197674686375545,
+          "boosting_mae": 0.05755276337809606,
+          "persistence_mae": 0.0729655,
+          "coverage95": 0.9547,
+          "mean_width95": 0.42314156351440624
+        },
+        "before_crossing": {
+          "rows": 28,
+          "gpr_mae": 1.6132361978990528,
+          "boosting_mae": 1.4424099670973476,
+          "persistence_mae": 1.9489642857142857,
+          "coverage95": 0.07142857142857142,
+          "mean_width95": 0.5189840377501845
+        }
+      },
+      "events": {
+        "events": 22,
+        "detected": 14,
+        "recall": 0.6363636363636364,
+        "lead_median_min": 5.0,
+        "false_alarms_per_sensor_day": 0.027939464493597205
+      }
+    }
+  },
+  "profiles": {
+    "k": 6,
+    "validation_silhouette": 0.8899472604850147,
+    "test_silhouette": 0.8527446956218763,
+    "centers": [
+      {
+        "co": 21.065064285714286,
+        "h2s": 0.5214928571428572,
+        "o2": 20.36027142857143,
+        "co_d5": -17.36197142857143,
+        "h2s_d5": 0.008150000000000001,
+        "o2_d5": 0.6055714285714286
+      },
+      {
+        "co": 4.036022997539639,
+        "h2s": 0.5426367892290869,
+        "o2": 20.840600225533077,
+        "co_d5": -0.019976148168398013,
+        "h2s_d5": -0.0005213914707490368,
+        "o2_d5": 0.0006527474029524477
+      },
+      {
+        "co": 48.221897959183686,
+        "h2s": 0.5503714285714285,
+        "o2": 20.543069387755104,
+        "co_d5": 11.304248979591833,
+        "h2s_d5": 0.01640408163265307,
+        "o2_d5": -0.08217551020408168
+      },
+      {
+        "co": 4.0148117647058825,
+        "h2s": 7.497564705882352,
+        "o2": 20.837905882352942,
+        "co_d5": 0.21289411764705887,
+        "h2s_d5": -7.569988235294118,
+        "o2_d5": -0.004694117647059003
+      },
+      {
+        "co": 3.4446239316239318,
+        "h2s": 0.4759059829059829,
+        "o2": 18.558042735042736,
+        "co_d5": 0.023829059829059817,
+        "h2s_d5": -0.049435897435897436,
+        "o2_d5": -0.5074871794871795
+      },
+      {
+        "co": 4.668214765100671,
+        "h2s": 15.6534966442953,
+        "o2": 20.830926174496643,
+        "co_d5": 0.05127516778523488,
+        "h2s_d5": 4.199140939597315,
+        "o2_d5": 0.005255033557046869
+      }
+    ],
+    "isolation_threshold": 0.6267794464792779,
+    "anomaly_labels": "unavailable; no supervised accuracy claimed"
+  },
+  "seconds": 71.57
+}

@@ -1,0 +1,23 @@
+{
+  "source_sample": "C:\\Program Files (x86)\\Labcenter Electronics\\Proteus 8 Professional\\DATA\\SAMPLES\\Internet of Things\\Arduino\\MQTT Examples.pdsprj",
+  "output": "C:\\Users\\Provisional\\Downloads\\Proyecto cloud\\Proteus\\Practico\\Detector-Gases-MQTT\\proteus\\Detector_Gases_MQTT.pdsprj",
+  "elf_uno1": "C:\\Users\\Provisional\\Downloads\\Proyecto cloud\\Proteus\\Practico\\Detector-Gases-MQTT\\build\\proteus\\detector\\ARDUINO_UNO_1\\Debug\\Debug.elf",
+  "elf_uno2": "C:\\Users\\Provisional\\Downloads\\Proyecto cloud\\Proteus\\Practico\\Detector-Gases-MQTT\\build\\proteus\\monitor\\ARDUINO_UNO_2\\Debug\\Debug.elf",
+  "entries": [
+    "FIRMWARE.XML",
+    "FIRMWARE/ARDUINO UNO_1.XML",
+    "FIRMWARE/ARDUINO UNO_1/Debug/Debug.elf",
+    "FIRMWARE/ARDUINO UNO_1/main.ino",
+    "FIRMWARE/ARDUINO UNO_1/transport.js",
+    "FIRMWARE/ARDUINO UNO_2.XML",
+    "FIRMWARE/ARDUINO UNO_2/Debug/Debug.elf",
+    "FIRMWARE/ARDUINO UNO_2/main.ino",
+    "FIRMWARE/ARDUINO UNO_2/transport.js",
+    "PROJECT.XML",
+    "ROOT.CDB",
+    "ROOT.DSN",
+    "SCRIPTS/PWRRAILS.DAT",
+    "SCRIPTS/REQUIRES.DAT"
+  ],
+  "mqtt_max_packet_size": "384"
+}

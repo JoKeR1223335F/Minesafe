@@ -1,0 +1,18 @@
+{
+  "event": "opened",
+  "alert_id": "d573c0d1-6562-4e9c-bd58-0123456789ab",
+  "time": "2026-12-08T12:00:00+00:00",
+  "detected_at": "2026-12-08T12:00:00.100000+00:00",
+  "detection_latency_ms": 100.0,
+  "type": "gas_co",
+  "severity": "critical",
+  "value": 80.0,
+  "threshold": 50.0,
+  "unit": "ppm",
+  "zone": "Mina",
+  "worker_id": "550e8400-e29b-41d4-a716-446655440000",
+  "device_id": "23b8c1e9-3924-46de-beb1-3b9046685257",
+  "sensor_id": null,
+  "latitude": -15.350421,
+  "longitude": -75.149832
+}

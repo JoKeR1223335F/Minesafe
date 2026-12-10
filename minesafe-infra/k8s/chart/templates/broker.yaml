@@ -1,0 +1,64 @@
+{{- if .Values.mqtt.embedded.enabled }}
+{{- if ne .Values.mode "edge" }}{{ fail "El broker incluido solo se activa en Edge." }}{{ end }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-mqtt
+spec:
+  selector:
+    {{- include "minesafe.selector" (dict "root" . "name" "mqtt") | nindent 4 }}
+  ports:
+    - name: mqtt
+      port: {{ .Values.mqtt.port }}
+      targetPort: mqtt
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Release.Name }}-mqtt
+spec:
+  serviceName: {{ .Release.Name }}-mqtt
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "minesafe.selector" (dict "root" . "name" "mqtt") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "minesafe.selector" (dict "root" . "name" "mqtt") | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1883
+        runAsGroup: 1883
+        fsGroup: 1883
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: mosquitto
+          image: {{ .Values.mqtt.embedded.image | quote }}
+          command: ["mosquitto", "-c", "/mqtt-config/mosquitto.conf"]
+          ports:
+            - { name: mqtt, containerPort: {{ .Values.mqtt.port }} }
+          readinessProbe:
+            tcpSocket: { port: mqtt }
+          resources:
+            requests: { cpu: 250m, memory: 256Mi }
+            limits: { memory: 512Mi }
+          volumeMounts:
+            - { name: data, mountPath: /mosquitto/data }
+            - { name: config, mountPath: /mqtt-config, readOnly: true }
+      volumes:
+        - name: config
+          secret: { secretName: {{ .Values.mqtt.embedded.configSecret }} }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        {{- with .Values.mqtt.embedded.storageClass }}
+        storageClassName: {{ . | quote }}
+        {{- end }}
+        resources:
+          requests: { storage: {{ .Values.mqtt.embedded.storage | quote }} }
+{{- end }}

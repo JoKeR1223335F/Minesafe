@@ -1,0 +1,178 @@
+{
+  "passed": true,
+  "path": "Python fixture -> COM3 -> COM4 -> servicio serial -> MQTT:1883",
+  "proteus_in_this_test": false,
+  "malformed_line_rejected": true,
+  "partial_lines_reassembled": true,
+  "messages": [
+    {
+      "topic": "industrial/workers/telemetry",
+      "qos": 1,
+      "payload": {
+        "worker_uuid": "550e8400-e29b-41d4-a716-446655440099",
+        "device_id": "GAS-DETECTOR-SERIAL-TEST",
+        "device_type": "MULTIGAS",
+        "status": "ACTIVE",
+        "source": "PROTEUS",
+        "timestamp": 1796525400.083703,
+        "measurements": {
+          "o2": {
+            "value": 20.8,
+            "unit": "%"
+          },
+          "co": {
+            "value": 4,
+            "unit": "ppm"
+          },
+          "h2s": {
+            "value": 0.3,
+            "unit": "ppm"
+          },
+          "lel": {
+            "value": 1,
+            "unit": "%"
+          },
+          "co2": {
+            "value": 1475,
+            "unit": "ppm"
+          },
+          "no2": {
+            "value": 0.1,
+            "unit": "ppm"
+          },
+          "gas_temperature": {
+            "value": 35.5,
+            "unit": "C"
+          },
+          "ambient_temperature": {
+            "value": 25.5,
+            "unit": "C"
+          },
+          "heart_rate": {
+            "value": 78,
+            "unit": "BPM"
+          }
+        },
+        "alarm": {
+          "level": "SAFE"
+        },
+        "message_id": "6655b9f3-082e-474d-8b36-b244cebd76ca"
+      }
+    },
+    {
+      "topic": "industrial/workers/telemetry",
+      "qos": 1,
+      "payload": {
+        "worker_uuid": "550e8400-e29b-41d4-a716-446655440099",
+        "device_id": "GAS-DETECTOR-SERIAL-TEST",
+        "device_type": "MULTIGAS",
+        "status": "ACTIVE",
+        "source": "PROTEUS",
+        "timestamp": 1796525401.190031,
+        "measurements": {
+          "o2": {
+            "value": 20.8,
+            "unit": "%"
+          },
+          "co": {
+            "value": 30,
+            "unit": "ppm"
+          },
+          "h2s": {
+            "value": 0.3,
+            "unit": "ppm"
+          },
+          "lel": {
+            "value": 1,
+            "unit": "%"
+          },
+          "co2": {
+            "value": 1475,
+            "unit": "ppm"
+          },
+          "no2": {
+            "value": 0.1,
+            "unit": "ppm"
+          },
+          "gas_temperature": {
+            "value": 35.5,
+            "unit": "C"
+          },
+          "ambient_temperature": {
+            "value": 25.5,
+            "unit": "C"
+          },
+          "heart_rate": {
+            "value": 78,
+            "unit": "BPM"
+          }
+        },
+        "alarm": {
+          "level": "WARNING"
+        },
+        "message_id": "e60a0ee5-03cd-4c8e-bff1-e1794ff510f5"
+      }
+    },
+    {
+      "topic": "industrial/workers/telemetry",
+      "qos": 1,
+      "payload": {
+        "worker_uuid": "550e8400-e29b-41d4-a716-446655440099",
+        "device_id": "GAS-DETECTOR-SERIAL-TEST",
+        "device_type": "MULTIGAS",
+        "status": "ACTIVE",
+        "source": "PROTEUS",
+        "timestamp": 1796525402.292209,
+        "measurements": {
+          "o2": {
+            "value": 20.8,
+            "unit": "%"
+          },
+          "co": {
+            "value": 60,
+            "unit": "ppm"
+          },
+          "h2s": {
+            "value": 0.3,
+            "unit": "ppm"
+          },
+          "lel": {
+            "value": 1,
+            "unit": "%"
+          },
+          "co2": {
+            "value": 1475,
+            "unit": "ppm"
+          },
+          "no2": {
+            "value": 0.1,
+            "unit": "ppm"
+          },
+          "gas_temperature": {
+            "value": 35.5,
+            "unit": "C"
+          },
+          "ambient_temperature": {
+            "value": 25.5,
+            "unit": "C"
+          },
+          "heart_rate": {
+            "value": 78,
+            "unit": "BPM"
+          }
+        },
+        "alarm": {
+          "level": "DANGER"
+        },
+        "message_id": "91481111-7b17-4922-9b39-bff76f8f37b2"
+      }
+    }
+  ],
+  "service_log": [
+    "SERIAL listo: COM4 9600/8N1",
+    "Linea serial rechazada: Expecting value: line 1 column 1 (char 0)",
+    "MQTT confirmado: SAFE",
+    "MQTT confirmado: WARNING",
+    "MQTT confirmado: DANGER"
+  ]
+}

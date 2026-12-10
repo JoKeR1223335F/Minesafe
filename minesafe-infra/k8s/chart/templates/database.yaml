@@ -1,0 +1,126 @@
+{{- if and .Values.database.embedded.enabled .Values.database.bootstrapExternal }}
+{{ fail "El bootstrap externo y la base incluida son opciones excluyentes." }}
+{{- end }}
+{{- if .Values.database.embedded.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-database-init
+data:
+  01-init.sql: |
+    {{- required "Usa --set-file database.embedded.initSql=servicios/minesafe-engine/db/init.sql" .Values.database.embedded.initSql | nindent 4 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-database
+spec:
+  clusterIP: None
+  selector:
+    {{- include "minesafe.selector" (dict "root" . "name" "database") | nindent 4 }}
+  ports:
+    - { name: postgres, port: 5432, targetPort: 5432 }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ .Release.Name }}-database
+spec:
+  serviceName: {{ .Release.Name }}-database
+  replicas: 1
+  selector:
+    matchLabels:
+      {{- include "minesafe.selector" (dict "root" . "name" "database") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "minesafe.selector" (dict "root" . "name" "database") | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 90
+      containers:
+        - name: timescaledb
+          image: {{ .Values.database.embedded.image | quote }}
+          ports:
+            - { name: postgres, containerPort: 5432 }
+          env:
+            - name: POSTGRES_DB
+              value: minesafe
+            - name: POSTGRES_USER
+              value: minesafe
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ .Values.database.secret }}, key: password } }
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          resources:
+            requests: { cpu: "1", memory: 2Gi }
+            limits: { memory: 4Gi }
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-h", "127.0.0.1", "-d", "minesafe", "-U", "minesafe"]
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+            - { name: init, mountPath: /docker-entrypoint-initdb.d, readOnly: true }
+      volumes:
+        - name: init
+          configMap: { name: {{ .Release.Name }}-database-init }
+  volumeClaimTemplates:
+    - metadata: { name: data }
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        {{- with .Values.database.embedded.storageClass }}
+        storageClassName: {{ . | quote }}
+        {{- end }}
+        resources:
+          requests: { storage: {{ .Values.database.embedded.storage | quote }} }
+{{- end }}
+{{- if .Values.database.bootstrapExternal }}
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ .Release.Name }}-database-bootstrap
+  annotations:
+    helm.sh/hook: pre-install
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 180
+  template:
+    spec:
+      automountServiceAccountToken: false
+      restartPolicy: Never
+      {{- with .Values.database.caSecret }}
+      volumes:
+        - name: db-ca
+          secret: { secretName: {{ . }} }
+      {{- end }}
+      {{- with .Values.images.pullSecrets }}
+      imagePullSecrets:
+        {{- range . }}
+        - name: {{ . }}
+        {{- end }}
+      {{- end }}
+      containers:
+        - name: bootstrap
+          image: {{ .Values.images.api | quote }}
+          imagePullPolicy: {{ .Values.images.pullPolicy }}
+          command: ["python", "-m", "minesafe_api.init_database"]
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          env:
+            {{- include "minesafe.dsn" . | nindent 12 }}
+            - name: MINESAFE_SEED_PROTEUS
+              value: "false"
+            {{- if .Values.database.caSecret }}
+            - name: PGSSLROOTCERT
+              value: /db-ca/ca.crt
+          volumeMounts:
+            - { name: db-ca, mountPath: /db-ca, readOnly: true }
+            {{- end }}
+{{- end }}

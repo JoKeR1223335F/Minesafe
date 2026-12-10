@@ -17,7 +17,7 @@ resource "aws_kinesis_stream" "telemetry" {
 
 resource "aws_kinesis_stream" "alerts" {
   name             = "${local.name}-alerts"
-  retention_period = 24
+  retention_period = 72
   stream_mode_details {
     stream_mode = "ON_DEMAND"
   }
@@ -73,7 +73,7 @@ resource "aws_iot_topic_rule" "alerts" {
   kinesis {
     role_arn      = aws_iam_role.iot_rule.arn
     stream_name   = aws_kinesis_stream.alerts.name
-    partition_key = "$${newuuid()}"
+    partition_key = "$${alert_id}"
   }
 }
 

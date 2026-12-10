@@ -1,0 +1,17 @@
+{{- if .Values.priority.enabled }}
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: {{ .Release.Namespace }}-{{ .Release.Name }}-critical
+value: {{ .Values.priority.critical }}
+globalDefault: false
+description: Ingesta y alertas Edge
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: {{ .Release.Namespace }}-{{ .Release.Name }}-normal
+value: {{ .Values.priority.normal }}
+globalDefault: false
+description: Consulta y analítica
+{{- end }}

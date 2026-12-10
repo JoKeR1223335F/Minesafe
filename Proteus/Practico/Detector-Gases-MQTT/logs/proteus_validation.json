@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "messages": 53,
+  "telemetry_by_level": {
+    "SAFE": 19,
+    "WARNING": 12,
+    "DANGER": 8
+  },
+  "alerts": [
+    "DANGER",
+    "SAFE",
+    "WARNING"
+  ],
+  "online": true,
+  "errors": []
+}

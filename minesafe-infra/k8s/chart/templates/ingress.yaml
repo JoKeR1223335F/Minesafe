@@ -1,0 +1,59 @@
+{{- if .Values.ingress.enabled }}
+{{- $host := required "ingress.host es obligatorio" .Values.ingress.host }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    # Dejar la prioridad por longitud de regla: /api debe ganar a /.
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  tls:
+    - hosts: [{{ $host | quote }}]
+      secretName: {{ .Values.ingress.tlsSecret }}
+  rules:
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Release.Name }}-{{ if eq .Values.mode "edge" }}edge{{ else }}dashboard{{ end }}
+                port: { name: http }
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ .Release.Name }}-web
+                port: { name: http }
+{{- if eq .Values.mode "cloud" }}
+---
+# El receptor se publica en un Ingress propio y con prioridad mayor: si
+# /api/sync compartiera objeto con /api, Traefik puede resolver el prefijo
+# primero y enviar el lote al tablero, que responde 404.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ .Release.Name }}-sync
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.priority: "1000"
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  tls:
+    - hosts: [{{ $host | quote }}]
+      secretName: {{ .Values.ingress.tlsSecret }}
+  rules:
+    - host: {{ $host | quote }}
+      http:
+        paths:
+          - path: /api/sync
+            pathType: Exact
+            backend:
+              service:
+                name: {{ .Release.Name }}-sync
+                port: { name: http }
+{{- end }}
+{{- end }}

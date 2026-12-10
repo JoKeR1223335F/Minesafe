@@ -1,0 +1,65 @@
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+metadata:
+  name: minesafe-eks
+  region: us-east-1
+  version: "1.35"
+  tags:
+    project: minesafe
+availabilityZones: [us-east-1a, us-east-1b, us-east-1c]
+vpc:
+  # Sustituye la red de ejemplo por el rango de tu VPN o estación de administración.
+  publicAccessCIDRs: ["203.0.113.10/32"]
+  clusterEndpoints:
+    privateAccess: true
+    publicAccess: true
+iam:
+  withOIDC: true
+  serviceAccounts:
+    - metadata:
+        name: cluster-autoscaler
+        namespace: kube-system
+      wellKnownPolicies:
+        autoScaler: true
+managedNodeGroups:
+  - name: system
+    amiFamily: AmazonLinux2023
+    instanceType: m7i.xlarge
+    privateNetworking: true
+    minSize: 3
+    desiredCapacity: 3
+    maxSize: 4
+    volumeType: gp3
+    volumeSize: 80
+    disableIMDSv1: true
+    disablePodIMDS: true
+    labels: { minesafe.io/pool: system }
+  - name: app
+    amiFamily: AmazonLinux2023
+    instanceType: m7i.xlarge
+    privateNetworking: true
+    minSize: 3
+    desiredCapacity: 3
+    maxSize: 9
+    volumeType: gp3
+    volumeSize: 80
+    disableIMDSv1: true
+    disablePodIMDS: true
+    labels: { minesafe.io/pool: app }
+  - name: analytics
+    amiFamily: AmazonLinux2023
+    instanceType: m7i.2xlarge
+    privateNetworking: true
+    minSize: 1
+    desiredCapacity: 1
+    maxSize: 3
+    volumeType: gp3
+    volumeSize: 100
+    disableIMDSv1: true
+    disablePodIMDS: true
+    labels: { minesafe.io/pool: analytics }
+addons:
+  - name: aws-ebs-csi-driver
+    wellKnownPolicies:
+      ebsCSIController: true
+  - name: metrics-server

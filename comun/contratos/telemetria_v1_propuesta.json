@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0-draft",
+  "message_id": "8e9d41b3-dad0-4be4-a7ea-cc17e09ed401",
+  "time": null,
+  "received_at": "2026-12-08T12:00:00Z",
+  "time_quality": "gateway_received",
+  "source": "PROTEUS",
+  "site_id": "banco-laboratorio",
+  "device_id": "GAS-DETECTOR-001",
+  "device_kind": "wearable",
+  "worker_id": "550e8400-e29b-41d4-a716-446655440000",
+  "zone": null,
+  "device_status": "active",
+  "measurements": {
+    "o2": {"value": 20.8, "unit": "%vol", "quality": "valid"},
+    "co": {"value": 4, "unit": "ppm", "quality": "valid"},
+    "h2s": {"value": 0.3, "unit": "ppm", "quality": "valid"},
+    "lel": {"value": 1, "unit": "%LEL", "quality": "valid"},
+    "co2": {"value": 1475, "unit": "ppm", "quality": "valid"},
+    "no2": {"value": 0.1, "unit": "ppm", "quality": "valid"},
+    "gas_temperature": {"value": 35.5, "unit": "Cel", "quality": "valid"},
+    "ambient_temperature": {"value": 25.5, "unit": "Cel", "quality": "valid"},
+    "heart_rate": {"value": 78, "unit": "bpm", "quality": "valid"}
+  },
+  "alarm": {
+    "gas_level": "unknown",
+    "sensor_fault": false,
+    "triggered": [],
+    "rule_set_id": "politica-pendiente"
+  }
+}

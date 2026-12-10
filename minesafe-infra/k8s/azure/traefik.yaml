@@ -1,0 +1,24 @@
+deployment:
+  replicas: 3
+resources:
+  requests: { cpu: 150m, memory: 128Mi }
+  limits: { memory: 512Mi }
+service:
+  spec:
+    type: LoadBalancer
+  annotations:
+    service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+    service.beta.kubernetes.io/azure-load-balancer-tcp-idle-timeout: "15"
+ports:
+  web:
+    expose:
+      default: false
+  websecure:
+    transport:
+      respondingTimeouts:
+        writeTimeout: 0s
+providers:
+  kubernetesIngress:
+    ingressClass: traefik
+nodeSelector:
+  minesafe.io/pool: app
