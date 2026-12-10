@@ -1,8 +1,10 @@
 # MineSafe — análisis común del proyecto
 
-**Revisión: 8 de diciembre de 2026.**
+**Revisión: 10 de diciembre de 2026.**
 
 [Informe Word consolidado de MineSafe Cloud](MineSafe%20Cloud%20-%20Documento%20consolidado.docx): integra la propuesta, el prototipo, las pruebas y el presupuesto. Los capítulos IX a XIX desarrollan individualmente los 122 apartados de la rúbrica, con evidencia y pendientes de validación.
+
+[Banco de preguntas probables del docente](banco_preguntas/README.md): 168 preguntas separadas por severidad, con evidencia, respuesta sugerida y repregunta de control. Incluye una ruta mínima de repaso y una guía para no mezclar ambientes ni versiones.
 
 [Requisitos y arranque reproducible](REQUISITOS_Y_ARRANQUE.md): Docker Compose, banco Proteus y consulta desde PC o móvil, con comprobación de reportes y capturas por zona.
 
@@ -20,6 +22,7 @@ Se amplía la evaluación con **GPR para concentración e incertidumbre** y **K-
 
 | Archivo | Contenido |
 |---|---|
+| [banco_preguntas/README.md](banco_preguntas/README.md) | Índice del banco de preguntas por severidad, leyenda y ruta de repaso |
 | [01_diagnostico.md](01_diagnostico.md) | Arquitectura encontrada, evidencias, incompatibilidades y prioridades |
 | [02_machine_learning.md](02_machine_learning.md) | Algoritmos recomendados, resultados existentes y metodología de validación |
 | [03_revision_practica.md](03_revision_practica.md) | Qué demuestra el montaje práctico, contradicciones eléctricas y reglas de gases |
