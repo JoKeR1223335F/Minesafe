@@ -1,0 +1,11 @@
+mode: edge
+ingress:
+  host: edge.minesafe.example.test
+mqtt:
+  embedded:
+    enabled: true
+  secret: minesafe-mqtt-client
+workloads:
+  web:
+    replicas: 1
+    hpa: { enabled: false }

@@ -1,0 +1,13 @@
+ingress:
+  host: azure.minesafe.example.test
+database:
+  embedded:
+    storageClass: managed-csi-premium
+nodeSelectors:
+  app:
+    minesafe.io/pool: app
+  analytics:
+    minesafe.io/pool: analytics
+workloads:
+  analytics:
+    enabled: true

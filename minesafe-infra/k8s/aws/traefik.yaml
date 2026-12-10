@@ -1,0 +1,25 @@
+deployment:
+  replicas: 3
+resources:
+  requests: { cpu: 150m, memory: 128Mi }
+  limits: { memory: 512Mi }
+service:
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-type: external
+    service.beta.kubernetes.io/aws-load-balancer-nlb-target-type: ip
+    service.beta.kubernetes.io/aws-load-balancer-scheme: internal
+    service.beta.kubernetes.io/aws-load-balancer-target-group-attributes: stickiness.enabled=false
+    service.beta.kubernetes.io/aws-load-balancer-attributes: load_balancing.cross_zone.enabled=true
+ports:
+  web:
+    expose:
+      default: false
+  websecure:
+    transport:
+      respondingTimeouts:
+        writeTimeout: 0s
+providers:
+  kubernetesIngress:
+    ingressClass: traefik
+nodeSelector:
+  minesafe.io/pool: app

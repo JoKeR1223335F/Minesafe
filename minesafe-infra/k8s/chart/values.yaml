@@ -1,0 +1,87 @@
+mode: cloud
+images:
+  api: minesafe-api:local
+  web: minesafe-web:local
+  models: ""
+  pullPolicy: IfNotPresent
+  pullSecrets: []
+
+ingress:
+  enabled: true
+  className: traefik
+  host: minesafe.example.test
+  tlsSecret: minesafe-tls
+
+auth:
+  secureCookie: true
+  allowedOrigins: []
+  # En el tablero cloud puede indicarse la dirección interna que usa el
+  # personal para emergencias en el Edge. Las órdenes cloud están bloqueadas.
+
+database:
+  secret: minesafe-db
+  caSecret: ""
+  bootstrapExternal: false
+  # Postgres administrado compatible en cloud. Esta instancia es de laboratorio.
+  embedded:
+    enabled: false
+    image: timescale/timescaledb:2.32.2-pg16
+    storageClass: ""
+    storage: 100Gi
+    initSql: ""
+
+sync:
+  secret: minesafe-sync
+  caSecret: ""
+  # Solo Edge. Vacío equivale a operación local sin reenvío.
+  cloudUrl: ""
+
+mqtt:
+  host: ""
+  port: 1883
+  clientId: minesafe-edge
+  secret: ""
+  caSecret: ""
+  embedded:
+    enabled: false
+    image: eclipse-mosquitto:2.0.22
+    configSecret: minesafe-broker
+    storageClass: ""
+    storage: 20Gi
+
+workloads:
+  web:
+    replicas: 2
+    resources:
+      requests: { cpu: 100m, memory: 64Mi }
+      limits: { memory: 192Mi }
+    hpa: { enabled: true, min: 2, max: 8, cpu: 60 }
+  dashboard:
+    replicas: 3
+    resources:
+      requests: { cpu: 750m, memory: 512Mi }
+      limits: { memory: 1536Mi }
+    hpa: { enabled: true, min: 3, max: 12, cpu: 60 }
+  sync:
+    resources:
+      requests: { cpu: "2", memory: 1536Mi }
+      limits: { memory: 4Gi }
+  analytics:
+    enabled: false
+    resources:
+      requests: { cpu: "2", memory: 2Gi }
+      limits: { memory: 5Gi }
+  edge:
+    resources:
+      requests: { cpu: "2", memory: 2Gi }
+      limits: { memory: 6Gi }
+
+nodeSelectors:
+  app: {}
+  analytics: {}
+  edge: {}
+
+priority:
+  enabled: true
+  critical: 10000
+  normal: 1000

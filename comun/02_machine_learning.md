@@ -1,5 +1,19 @@
 # 02. Machine learning para peligro por gases
 
+## Integración implementada
+
+El backend [minesafe-backend](../servicios/minesafe-backend/README.md) implementa
+el pipeline causal, los horizontes 5/10/15 min, GPR, K-means e Isolation Forest.
+Compara boosting, regresión logística y Random Forest; selecciona el clasificador
+por validación temporal y conserva boosting como regresor y referencia.
+Expone inferencia y métricas a Angular mediante HTTP y SSE/WebSocket.
+Persiste las situaciones detectadas automáticamente en TimescaleDB y las muestra
+en Inicio y en la vista **Reportes de IA** con su evidencia.
+Reporte reproducible: `servicios/minesafe-backend/artifacts/models.report.json`.
+Las secciones siguientes documentan el servicio anterior y el diseño que motivó
+la evolución. La inferencia nueva requiere sensores fijos, continuidad y calidad;
+los detectores portátiles Proteus reciben reglas y estado explícito de ML no aplicable.
+
 ## 1. Recomendación concreta
 
 Mantener **HistGradientBoosting** como modelo principal y añadir una capa independiente de **Isolation Forest** para anomalías. Comparar el primero con regresión logística y Random Forest usando los mismos datos y periodos.

@@ -1,5 +1,17 @@
 # 04. Formato de comunicación común
 
+## Integración implementada
+
+[MineSafe backend Python](../servicios/minesafe-backend/README.md) recibe los
+contratos Proteus, legacy y `1.0.0-draft`, persiste en el TimescaleDB de los
+servicios (incluyendo su registro `workers`) y publica el
+estado para Angular por SSE o WebSocket. Incluye validación, tiempos separados,
+deduplicación, alertas e historial. El banco nativo publica sin reloj; el puente
+serial agrega tiempo del gateway, que no se presenta como adquisición del Arduino.
+El contrato HTTP activo y el arranque están en el README del backend.
+Las secciones siguientes conservan la descripción de los emisores y servicios
+originales; el esquema draft ahora tiene un adaptador en ese nuevo backend.
+
 ## 1. Capas: qué significa cada tecnología
 
 | Capa | Tecnología encontrada o propuesta |

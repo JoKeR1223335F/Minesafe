@@ -1,7 +1,7 @@
 # Solo la base de datos. El broker MQTT sigue en ../minesafe-sim (puerto 1883).
 services:
   timescaledb:
-    image: timescale/timescaledb:latest-pg16
+    image: timescale/timescaledb:2.32.2-pg16
     container_name: minesafe-db
     environment:
       POSTGRES_USER: minesafe

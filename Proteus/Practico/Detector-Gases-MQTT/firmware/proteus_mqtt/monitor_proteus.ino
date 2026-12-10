@@ -11,6 +11,11 @@
 #include <pubsubclient.h>
 #include <LiquidCrystal.h>
 #include <string.h>
+#include <avr/pgmspace.h>
+
+#ifndef MINESAFE_MQTT_PORT
+#define MINESAFE_MQTT_PORT 1883
+#endif
 
 BridgeClient tcp;
 PubSubClient client(tcp);
@@ -35,33 +40,28 @@ void showLevel(const char *level, const char *text, const char *topic) {
 }
 
 void onMessage(char *topic, uint8_t *payload, unsigned int length) {
-  // Extraer solamente alarm.level de mensajes de alerta compactos o espaciados.
-  // La validacion completa de esquema y umbrales se realiza en Python.
-  char message[192];
-  if (length >= sizeof(message)) {
-    showLevel("INVALID", "ALERTA INVALIDA", topic);
-    return;
-  }
-  memcpy(message, payload, length);
-  message[length] = '\0';
-  char *level = strstr(message, "\"level\"");
-  if (level) level = strchr(level + 7, ':');
-  if (level) {
-    ++level;
-    while (*level == ' ' || *level == '\t') ++level;
-    if (strncmp(level, "\"DANGER\"", 8) == 0) {
+  // Escanear el payload acotado en el buffer MQTT, sin una segunda copia en SRAM.
+  for (unsigned int offset = 0; offset + 7 < length; ++offset) {
+    if (memcmp_P(payload + offset, PSTR("\"level\""), 7) != 0) continue;
+    unsigned int start = offset + 7;
+    while (start < length && (payload[start] == ' ' || payload[start] == '\t')) ++start;
+    if (start == length || payload[start++] != ':') continue;
+    while (start < length && (payload[start] == ' ' || payload[start] == '\t')) ++start;
+    const uint8_t *level = payload + start;
+    const unsigned int available = length - start;
+    if (available >= 8 && memcmp_P(level, PSTR("\"DANGER\""), 8) == 0) {
       showLevel("DANGER", "PELIGRO", topic);
       return;
     }
-    if (strncmp(level, "\"WARNING\"", 9) == 0) {
+    if (available >= 9 && memcmp_P(level, PSTR("\"WARNING\""), 9) == 0) {
       showLevel("WARNING", "PRECAUCION", topic);
       return;
     }
-    if (strncmp(level, "\"SAFE\"", 6) == 0) {
+    if (available >= 6 && memcmp_P(level, PSTR("\"SAFE\""), 6) == 0) {
       showLevel("SAFE", "SEGURO", topic);
       return;
     }
-    if (strncmp(level, "\"SENSOR_FAULT\"", 14) == 0) {
+    if (available >= 14 && memcmp_P(level, PSTR("\"SENSOR_FAULT\""), 14) == 0) {
       showLevel("SENSOR_FAULT", "FALLO SENSOR", topic);
       return;
     }
@@ -76,7 +76,7 @@ void setup() {
   lcd.print("MineSafe MQTT");
   lcd.setCursor(0, 1);
   lcd.print("Conectando...");
-  client.setServer("127.0.0.1", 1883);
+  client.setServer("127.0.0.1", MINESAFE_MQTT_PORT);
   client.setBufferSize(384);  // Incluye payload Y topic de ~62 bytes.
   client.setKeepAlive(30);
   client.setCallback(onMessage);

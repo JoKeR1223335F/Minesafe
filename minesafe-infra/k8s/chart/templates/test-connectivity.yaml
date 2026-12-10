@@ -1,0 +1,60 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ .Release.Name }}-test
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  {{- with .Values.images.pullSecrets }}
+  imagePullSecrets:
+    {{- range . }}
+    - name: {{ . }}
+    {{- end }}
+  {{- end }}
+  securityContext:
+    runAsNonRoot: true
+    seccompProfile: { type: RuntimeDefault }
+  containers:
+    - name: health
+      image: {{ .Values.images.api | quote }}
+      imagePullPolicy: {{ .Values.images.pullPolicy }}
+      command:
+        - python
+        - -c
+        - |
+          import time
+          import urllib.request
+          checks = [
+              ("http://{{ .Release.Name }}-web:8080/healthz", b""),
+              ("http://{{ .Release.Name }}-web:8080/", b"<app-root>"),
+              ("http://{{ .Release.Name }}-{{ if eq .Values.mode "edge" }}edge{{ else }}dashboard{{ end }}:8000/readyz", b""),
+              {{- if eq .Values.mode "cloud" }}
+              ("http://{{ .Release.Name }}-sync:8000/readyz", b""),
+              {{- if .Values.workloads.analytics.enabled }}
+              ("http://{{ .Release.Name }}-analytics:8000/readyz", b""),
+              {{- end }}
+              {{- end }}
+          ]
+          for url, marker in checks:
+              for attempt in range(30):
+                  try:
+                      with urllib.request.urlopen(url, timeout=10) as response:
+                          body = response.read()
+                          assert response.status == 200, url
+                          assert marker in body, f"Falta {marker!r} en {url}"
+                          print(url, response.status)
+                          break
+                  except OSError:
+                      if attempt == 29:
+                          raise
+                      time.sleep(1)
+      resources:
+        requests: { cpu: 50m, memory: 64Mi }
+        limits: { memory: 128Mi }
+      securityContext:
+        runAsUser: 1000
+        allowPrivilegeEscalation: false
+        capabilities: { drop: ["ALL"] }

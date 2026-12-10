@@ -1,0 +1,3 @@
+FROM busybox:1.37
+COPY models.joblib /bundle/models.joblib
+USER 1000:1000

@@ -38,7 +38,7 @@ def main():
         assert 0 <= amount(row["bajo_usd"]) <= amount(row["base_usd"]) <= amount(row["alto_usd"])
         assert row["logistica"] in {"0", "1"}
         assert int(row["desde_ano"]) >= 1
-    n = math.ceil(cfg["trabajadores_simultaneos"] * (1 + cfg["reserva_personales"]))
+    n = math.ceil(cfg["trabajadores_simultaneos"] * (1 + amount(cfg["reserva_personales"])))
     assert int(by_id["PE01"]["cantidad"]) == n
     assert int(by_id["LF04"]["cantidad"]) == round(cfg["longitud_ruta_m"] * (1 + cfg["reserva_cable"]))
     assert int(by_id["FI01"]["cantidad"]) == cfg["estaciones_fijas_activas"] + cfg["estaciones_fijas_reserva"]

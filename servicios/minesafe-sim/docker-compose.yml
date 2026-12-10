@@ -6,6 +6,7 @@ services:
       - "1883:1883"
     volumes:
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - mqttdata:/mosquitto/data
     restart: unless-stopped
 
   velxio:
@@ -14,3 +15,6 @@ services:
     ports:
       - "3080:80"
     restart: unless-stopped
+
+volumes:
+  mqttdata:

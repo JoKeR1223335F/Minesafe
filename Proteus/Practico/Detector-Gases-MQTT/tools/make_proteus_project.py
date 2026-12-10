@@ -27,6 +27,7 @@ import json
 import re
 import shutil
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -45,6 +46,7 @@ DEFAULT_SAMPLE = (
 UNO1 = "ARDUINO UNO_1"
 UNO2 = "ARDUINO UNO_2"
 MQTT_MAX_PACKET_SIZE = "384"
+FLEET_POINTS = ROOT.parents[2] / "vistas/MineSafe/src/app/core/marcona-data.json"
 
 
 def transform_firmware_xml(xml: str, project_name: str) -> str:
@@ -81,16 +83,17 @@ def transform_firmware_xml(xml: str, project_name: str) -> str:
     return xml
 
 
-def update_project_xml(xml: str) -> str:
+def update_project_xml(xml: str, port: int, fleet: bool) -> str:
+    title = "Flota virtual MQTT - MineSafe" if fleet else "Detector de Gases MQTT - MineSafe"
     xml = re.sub(
         r'<PROJECT TITLE="[^"]*"',
-        '<PROJECT TITLE="Detector de Gases MQTT - MineSafe"',
+        f'<PROJECT TITLE="{title}"',
         xml,
         count=1,
     )
     xml = re.sub(
         r"<TEXT>.*?</TEXT>",
-        "<TEXT>Detector multigas con telemetria MQTT en el puerto 1883. "
+        f"<TEXT>Detector multigas con telemetria MQTT en el puerto {port}. "
         "Nodo detector + monitor LCD sobre ESP8266 virtual de Proteus.</TEXT>",
         xml,
         count=1,
@@ -114,6 +117,8 @@ def build_project(
     elf1: Path,
     elf2: Path,
     backup: bool = True,
+    port: int = 1883,
+    fleet: bool = False,
 ) -> dict:
     if not sample.is_file():
         raise FileNotFoundError(f"No existe el sample: {sample}")
@@ -159,7 +164,7 @@ def build_project(
 
     if "PROJECT.XML" in items:
         items["PROJECT.XML"] = update_project_xml(
-            items["PROJECT.XML"].decode("utf-8")
+            items["PROJECT.XML"].decode("utf-8"), port, fleet
         ).encode("utf-8")
 
     # Timestamps: .ino viejo, ELF nuevo.
@@ -177,11 +182,22 @@ def build_project(
         "elf_uno2": str(elf2),
         "entries": sorted(items),
         "mqtt_max_packet_size": MQTT_MAX_PACKET_SIZE,
+        "mqtt_port": port,
+        "fleet": fleet,
     }
     out.with_suffix(out.suffix + ".build.json").write_text(
         json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8"
     )
     return info
+
+
+def configured_sketch(source: Path, folder: Path, defines: list[str]) -> Path:
+    folder.mkdir(parents=True)
+    configured = folder / source.name
+    configured.write_text("\n".join(defines) + "\n" + source.read_text(encoding="utf-8"), encoding="utf-8")
+    for header in source.parent.glob("*.h"):
+        shutil.copy2(header, folder)
+    return configured
 
 
 def main() -> int:
@@ -207,24 +223,45 @@ def main() -> int:
         help="No compila; usa build/proteus/{detector,monitor}/.../Debug.elf",
     )
     parser.add_argument("--proteus-root", type=Path, default=DEFAULT_PROTEUS_ROOT)
+    parser.add_argument("--mqtt-port", type=int, default=1883, help="Puerto del broker MQTT")
+    parser.add_argument("--fleet", action="store_true", help="Incluye flota VSM y perfiles fijos de laboratorio")
     args = parser.parse_args()
+    if not 1 <= args.mqtt_port <= 65535:
+        parser.error("--mqtt-port debe estar entre 1 y 65535")
+    if args.no_build and (args.fleet or args.mqtt_port != 1883):
+        parser.error("Recompila el firmware al configurar la flota o el puerto")
+    if args.fleet and args.out.resolve() == (ROOT / "proteus/Detector_Gases_MQTT.pdsprj").resolve():
+        parser.error("Indica una copia de laboratorio con --out para conservar el banco original")
 
     detector_dir = args.build_dir / "detector" / "ARDUINO_UNO_1"
     monitor_dir = args.build_dir / "monitor" / "ARDUINO_UNO_2"
 
     if not args.no_build:
         tc = ProteusToolchain(args.proteus_root)
-        print("Compilando firmware del detector...")
-        elf1, size1 = tc.build(args.ino1, args.build_dir / "detector", UNO1)
+        common = [f"#define MINESAFE_MQTT_PORT {args.mqtt_port}"]
+        detector = common.copy()
+        if args.fleet:
+            points = json.loads(FLEET_POINTS.read_text(encoding="utf-8"))["fleet"]
+            positions = ", ".join(
+                f"{{{round(point['latitude'] * 1_000_000)}L, {round(point['longitude'] * 1_000_000)}L}}"
+                for point in points
+            )
+            detector.append(f"#define MINESAFE_FLEET_POSITIONS {{{positions}}}")
+        with tempfile.TemporaryDirectory(prefix="minesafe-vsm-") as temp:
+            inputs = Path(temp)
+            print("Compilando firmware del detector...")
+            elf1, size1 = tc.build(configured_sketch(args.ino1, inputs / "detector", detector),
+                                   args.build_dir / "detector", UNO1)
+            print("Compilando firmware del monitor LCD...")
+            elf2, size2 = tc.build(configured_sketch(args.ino2, inputs / "monitor", common),
+                                   args.build_dir / "monitor", UNO2)
         print(size1)
-        print("Compilando firmware del monitor LCD...")
-        elf2, size2 = tc.build(args.ino2, args.build_dir / "monitor", UNO2)
         print(size2)
     else:
         elf1 = detector_dir / "Debug" / "Debug.elf"
         elf2 = monitor_dir / "Debug" / "Debug.elf"
 
-    info = build_project(args.sample, args.out, elf1, elf2)
+    info = build_project(args.sample, args.out, elf1, elf2, port=args.mqtt_port, fleet=args.fleet)
     print(f"\nProyecto generado: {info['output']}")
     print(f"Entradas: {len(info['entries'])}")
     return 0

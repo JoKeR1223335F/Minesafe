@@ -73,6 +73,24 @@ JSON conserva el payload completo.
 - `logs/serial_validation.json`: prueba com0com → Python → MQTT, con un
   emisor Python explícito, datos partidos y una línea inválida.
 
+### Ejecución del circuito conectado a MineSafe
+
+El 10 de diciembre de 2026 se ejecutó el `.pdsprj` en Proteus 8 Professional
+con los dos Arduinos del banco. Se recompiló una copia de laboratorio para
+MQTT `11884` y se mantuvo el proyecto original en `1883`. La captura del
+circuito validó 9 lecturas, el estado `ONLINE` y las alertas y confirmaciones
+del monitor `SAFE`, `WARNING` y `DANGER`, con cero errores.
+
+El Edge guardó las lecturas de `GAS-DETECTOR-001` en TimescaleDB. En la
+estación de la prueba, [Dispositivos IoT](http://127.0.0.1:14201/dispositivos)
+mostró el detector y sus lecturas. Los valores se generaron dentro del
+firmware de Proteus y el detector virtual no envió GPS.
+
+En AKS se consultaron tres lecturas nuevas del circuito y se contrastaron
+con el Edge por `message_id`, contenido y magnitudes. El acceso temporal
+de aceptación se retiró al terminar; el circuito y el tablero local
+siguieron en ejecución.
+
 ## Puente serial de la guía
 
 La guía define COM5/COM6 a 9600/8N1. En este equipo existe un par funcional
@@ -148,3 +166,36 @@ Ese ELF emite JSON serial a 9600, **no protocolo Bridge**, por lo que se usa
 en el esquema con COMPIM descrito en la revisión, no en el banco ESP8266.
 
 Bibliotecas y herramientas: **[docs/LIBRERIAS.md](docs/LIBRERIAS.md)**.
+## Flota virtual para Angular
+
+El banco simulado puede emular **24 dispositivos identificables** por MQTT sin duplicar el circuito. Cada equipo publica el mismo contrato del banco (nueve magnitudes) con UUID estable y marca `source: SIMULATOR`. Usa los puntos de demostración del mapa de superficie de Marcona; no añade GPS al firmware físico.
+
+Desde esta carpeta, usando el entorno Python con `paho-mqtt` y un broker **de laboratorio** en el puerto explícito (por ejemplo `11884`):
+
+```powershell
+.\.venv\Scripts\python.exe -m tools.simulate_fleet --port 11884 --cycles 6
+```
+
+La API debe suscribirse al mismo broker. En Angular, usa **Dispositivos IoT → Proteus** e **Inicio → Mapa de Marcona**. Para inspeccionar los mensajes sin conectarse usa `--port 11884 --cycles 1 --dry-run`. El circuito original conserva su identidad.
+
+### Flota emitida por el circuito Proteus VSM
+
+[`Detector_Gases_MQTT_Flota.pdsprj`](proteus/Detector_Gases_MQTT_Flota.pdsprj) es la copia
+de laboratorio para MQTT en `11884`. Un Arduino del circuito conserva `GAS-DETECTOR-001`
+y publica 24 identidades portátiles `PROTEUS-VSM-001` a `024`. Sus puntos vienen de la
+cartografía de demostración. El otro Arduino sigue mostrando las alertas del detector original.
+Los tres sensores de ensayo `PROTEUS-FIJO-001` a `003` usan las zonas `450-A`, `450-B`
+y `450-C`; emiten series sintéticas para probar reglas, pronóstico y perfiles sin esperar
+32 minutos de reloj.
+
+En PowerShell, para reproducir con el broker `11885` del [arranque portátil](../../../comun/REQUISITOS_Y_ARRANQUE.md):
+
+```powershell
+.\.venv\Scripts\python.exe tools\make_proteus_project.py --fleet --mqtt-port 11885 --out proteus\Detector_Gases_MQTT_Flota_11885.pdsprj
+.\.venv\Scripts\python.exe -m tools.proteus_fixed_gateway --port 11885
+```
+
+Iniciar el puente antes de pulsar **Run** en Proteus. El puente recibe los lotes
+del circuito, los fecha a partir de la primera muestra en vivo y los reenvía por
+MQTT al Edge. En **Dispositivos IoT** quedan 28 dispositivos; en **Reportes de IA**
+se pueden consultar los resultados de los tres sensores fijos y sus situaciones por zona.

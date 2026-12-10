@@ -5,9 +5,8 @@ MineSafe Cloud - Simulador de telemetría IoT (gases + wearables)
 Publica por MQTT mensajes con los mismos campos de las tablas
 wearable_telemetry y sensor_telemetry (Cap. VIII).
 
-Carga por defecto: 1200 wearables cada 10 s (120 msg/s) + 100 sensores
-cada 15 s (~7 msg/s) = ~127 msg/s, equivalente a los ~126 msg/s del proyecto.
-Con --speed 2 se llega a ~254 msg/s (proyección de ~260 msg/s).
+Carga por defecto: 1200 wearables cada 10 s + 180 sensores cada 30 s = 126 msg/s.
+El perfil «pico» acelera la frecuencia 2,5 veces para probar 315 msg/s.
 
 Topics:
   shp/mina/wearable/<device_id>
@@ -38,6 +37,9 @@ ZONE_NAMES = list(ZONES)
 
 # Tipos de evento anómalo que se pueden inyectar
 EVENTS = ("co", "h2s", "o2_drop")
+PROFILES = {"base": (1200, 180, 1.0), "pico": (1200, 180, 2.5),
+            "ano2": (1800, 260, 1.0), "ano3": (2200, 350, 1.0)}
+PLAN_ZONES = ("450-A", "450-C", "550-F")
 
 
 def now_iso():
@@ -45,12 +47,14 @@ def now_iso():
 
 
 class Wearable:
-    def __init__(self, rng):
+    def __init__(self, rng, plan=False):
         self.rng = rng
         self.worker_id = str(uuid.UUID(int=rng.getrandbits(128), version=4))
         self.device_id = str(uuid.UUID(int=rng.getrandbits(128), version=4))
         self.zone = rng.choice(ZONE_NAMES)
         lat, lon = ZONES[self.zone]
+        if plan:
+            self.zone = PLAN_ZONES[ZONE_NAMES.index(self.zone)]
         self.lat = lat + rng.uniform(-0.01, 0.01)
         self.lon = lon + rng.uniform(-0.01, 0.01)
         self.battery = rng.uniform(40, 100)
@@ -61,6 +65,7 @@ class Wearable:
         self.event_left = 0
         self.topic = f"shp/mina/wearable/{self.device_id}"
         self.interval = 10.0
+        self.sos = False
 
     def start_event(self, kind):
         self.event = kind
@@ -104,7 +109,7 @@ class Wearable:
             status = "low_battery"
         else:
             status = "ok"
-        return {
+        message = {
             "time": now_iso(),
             "worker_id": self.worker_id,
             "device_id": self.device_id,
@@ -118,16 +123,23 @@ class Wearable:
             "temperature": round(self.temp, 1),
             "heart_rate": self.hr,
             "status": status,
+            "source": "SIMULATOR",
         }
+        if self.sos:
+            message["sos"] = True
+            self.sos = False
+        return message
 
 
 class Sensor:
-    def __init__(self, rng):
+    def __init__(self, rng, interval=30, plan=False):
         self.rng = rng
         self.sensor_id = str(uuid.UUID(int=rng.getrandbits(128), version=4))
         self.zone = rng.choice(ZONE_NAMES)
+        if plan:
+            self.zone = PLAN_ZONES[ZONE_NAMES.index(self.zone)]
         self.topic = f"shp/mina/sensor/{self.sensor_id}"
-        self.interval = 15.0
+        self.interval = interval
         self.event = None
         self.event_left = 0
 
@@ -172,6 +184,7 @@ class Sensor:
             "humidity": round(self.hum, 1),
             "pm25": round(self.pm25, 1),
             "noise": round(self.noise, 1),
+            "source": "SIMULATOR",
         }
 
 
@@ -179,33 +192,55 @@ def parse_args():
     p = argparse.ArgumentParser(description="Simulador de telemetría MineSafe Cloud")
     p.add_argument("--host", default="localhost", help="Broker MQTT")
     p.add_argument("--port", type=int, default=1883)
-    p.add_argument("--workers", type=int, default=1200, help="Nº de wearables")
-    p.add_argument("--sensors", type=int, default=100, help="Nº de sensores ambientales")
-    p.add_argument("--speed", type=float, default=1.0,
-                   help="Multiplicador de frecuencia (2.0 ≈ 260 msg/s)")
+    p.add_argument("--profile", choices=PROFILES, default="base")
+    p.add_argument("--workers", type=int, help="Sobrescribe el nº de wearables del perfil")
+    p.add_argument("--sensors", type=int, help="Sobrescribe el nº de sensores del perfil")
+    p.add_argument("--sensor-interval", type=int, choices=range(30, 61), default=30, metavar="30-60")
+    p.add_argument("--speed", type=float, help="Sobrescribe el multiplicador de frecuencia del perfil")
+    p.add_argument("--plan-zones", action="store_true", help="Usa zonas del plano didáctico de Angular")
     p.add_argument("--event-prob", type=float, default=0.002,
                    help="Prob. de iniciar un evento anómalo por mensaje")
     p.add_argument("--force-event", choices=EVENTS,
                    help="Fuerza un evento en el primer wearable al iniciar")
+    p.add_argument("--force-sos", action="store_true", help="Envía un SOS simulado desde el primer wearable")
     p.add_argument("--duration", type=int, default=0, help="Segundos (0 = infinito)")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--qos", type=int, choices=(0, 1), default=1)
     p.add_argument("--dry-run", action="store_true",
                    help="No conecta al broker; imprime los mensajes")
-    return p.parse_args()
+    p.add_argument("--describe-profile", action="store_true", help="Muestra la tasa teórica sin enviar muestras")
+    args = p.parse_args()
+    workers, sensors, speed = PROFILES[args.profile]
+    args.workers = workers if args.workers is None else args.workers
+    args.sensors = sensors if args.sensors is None else args.sensors
+    args.speed = speed if args.speed is None else args.speed
+    if args.workers < 0 or args.sensors < 0 or args.speed <= 0 or not args.speed < float("inf"):
+        p.error("Dispositivos no negativos y velocidad positiva y finita.")
+    if args.force_sos and args.workers == 0:
+        p.error("--force-sos requiere al menos un wearable.")
+    return args
 
 
 def main():
     args = parse_args()
+    rate = (args.workers / 10 + args.sensors / args.sensor_interval) * args.speed
+    if args.describe_profile:
+        print(json.dumps({"profile": args.profile, "wearables": args.workers, "sensors": args.sensors,
+                          "wearableIntervalSeconds": 10 / args.speed,
+                          "sensorIntervalSeconds": args.sensor_interval / args.speed,
+                          "messagesPerSecond": round(rate, 2)}))
+        return
     rng = random.Random(args.seed)
 
-    wearables = [Wearable(rng) for _ in range(args.workers)]
-    sensors = [Sensor(rng) for _ in range(args.sensors)]
+    wearables = [Wearable(rng, args.plan_zones) for _ in range(args.workers)]
+    sensors = [Sensor(rng, args.sensor_interval, args.plan_zones) for _ in range(args.sensors)]
     entities = wearables + sensors
 
     if args.force_event and wearables:
         wearables[0].start_event(args.force_event)
         print(f"[sim] Evento forzado '{args.force_event}' en {wearables[0].device_id}")
+    if args.force_sos:
+        wearables[0].sos = True
 
     client = None
     if not args.dry_run:
@@ -224,7 +259,7 @@ def main():
     sent, last_report, last_sent = 0, t0, 0
 
     print(f"[sim] {len(wearables)} wearables + {len(sensors)} sensores "
-          f"(~{(len(wearables)/10 + len(sensors)/15) * args.speed:.0f} msg/s). Ctrl+C para detener.")
+          f"(~{rate:.1f} msg/s). Ctrl+C para detener.")
     try:
         while True:
             now = time.monotonic()

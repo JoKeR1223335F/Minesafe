@@ -1,0 +1,26 @@
+# Perfil de validación para un único nodo AKS de 4 vCPU. No ofrece HA.
+database:
+  embedded:
+    enabled: true
+    storageClass: managed-csi
+    storage: 32Gi
+
+workloads:
+  web:
+    replicas: 1
+    hpa: { enabled: false }
+  dashboard:
+    replicas: 1
+    hpa: { enabled: false }
+    resources:
+      requests: { cpu: 200m, memory: 512Mi }
+      limits: { memory: 1536Mi }
+  sync:
+    resources:
+      requests: { cpu: 300m, memory: 512Mi }
+      limits: { memory: 2Gi }
+  analytics:
+    enabled: true
+    resources:
+      requests: { cpu: 500m, memory: 1Gi }
+      limits: { memory: 4Gi }

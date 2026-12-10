@@ -1,0 +1,284 @@
+{{- $root := . -}}
+{{- range $name := (include "minesafe.components" $root | fromYamlArray) }}
+{{- $spec := index $root.Values.workloads $name }}
+{{- $labels := dict "root" $root "name" $name }}
+{{- $web := eq $name "web" }}
+{{- $edge := eq $name "edge" }}
+{{- $analytics := eq $name "analytics" }}
+{{- $sync := eq $name "sync" }}
+{{- $singleton := or $edge $analytics $sync }}
+{{- $hpa := and (not $singleton) $spec.hpa.enabled }}
+{{- $models := and (or $analytics $edge) $root.Values.images.models }}
+{{- $mqttCa := and $edge $root.Values.mqtt.caSecret }}
+{{- $dbCa := and (not $web) $root.Values.database.caSecret }}
+{{- $cloudCa := and $edge $root.Values.sync.cloudUrl $root.Values.sync.caSecret }}
+{{- $pool := ternary "analytics" (ternary "edge" "app" (eq $root.Values.mode "edge")) $analytics }}
+{{- if and $analytics (not $models) }}{{ fail "Un despliegue de analítica requiere images.models; desactívalo explícitamente si no hay bundle." }}{{ end }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $root.Release.Name }}-{{ $name }}
+  labels:
+    {{- include "minesafe.selector" $labels | nindent 4 }}
+spec:
+  {{- if not $hpa }}
+  replicas: {{ if $singleton }}1{{ else }}{{ $spec.replicas }}{{ end }}
+  {{- end }}
+  {{- if $singleton }}
+  strategy: { type: Recreate }
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "minesafe.selector" $labels | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "minesafe.selector" $labels | nindent 8 }}
+      {{- if not $web }}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8000"
+        prometheus.io/path: /metrics
+      {{- end }}
+    spec:
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 45
+      {{- if $root.Values.priority.enabled }}
+      priorityClassName: {{ $root.Release.Namespace }}-{{ $root.Release.Name }}-{{ if or $sync $edge }}critical{{ else }}normal{{ end }}
+      {{- end }}
+      {{- with index $root.Values.nodeSelectors $pool }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- if and (eq $root.Values.mode "cloud") (not $singleton) }}
+      topologySpreadConstraints:
+        {{- range $key := list "topology.kubernetes.io/zone" "kubernetes.io/hostname" }}
+        - maxSkew: 1
+          topologyKey: {{ $key }}
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              {{- include "minesafe.selector" $labels | nindent 14 }}
+        {{- end }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile: { type: RuntimeDefault }
+        {{- if $models }}
+        fsGroup: 1000
+        {{- end }}
+      {{- with $root.Values.images.pullSecrets }}
+      imagePullSecrets:
+        {{- range . }}
+        - name: {{ . }}
+        {{- end }}
+      {{- end }}
+      {{- if or $models $mqttCa $dbCa $cloudCa }}
+      volumes:
+        {{- if $models }}
+        - name: models
+          emptyDir: { sizeLimit: 256Mi }
+        {{- end }}
+        {{- if $mqttCa }}
+        - name: mqtt-ca
+          secret:
+            secretName: {{ $root.Values.mqtt.caSecret }}
+        {{- end }}
+        {{- if $dbCa }}
+        - name: db-ca
+          secret: { secretName: {{ $dbCa }} }
+        {{- end }}
+        {{- if $cloudCa }}
+        - name: cloud-ca
+          secret: { secretName: {{ $cloudCa }} }
+        {{- end }}
+      {{- end }}
+      {{- if not $web }}
+      initContainers:
+        - name: wait-database
+          image: {{ $root.Values.images.api | quote }}
+          imagePullPolicy: {{ $root.Values.images.pullPolicy }}
+          command: ["python", "-m", "minesafe_api.wait_database"]
+          env:
+            {{- include "minesafe.dsn" $root | nindent 12 }}
+            - name: MINESAFE_DEPLOYMENT_ROLE
+              value: {{ ternary "standalone" $name $edge | quote }}
+            {{- if $dbCa }}
+            - name: PGSSLROOTCERT
+              value: /db-ca/ca.crt
+          volumeMounts:
+            - { name: db-ca, mountPath: /db-ca, readOnly: true }
+            {{- end }}
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 128Mi }
+          securityContext:
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+      {{- if $models }}
+        - name: copy-models
+          image: {{ $root.Values.images.models | quote }}
+          imagePullPolicy: {{ $root.Values.images.pullPolicy }}
+          command: ["cp", "/bundle/models.joblib", "/models/models.joblib"]
+          volumeMounts: [{ name: models, mountPath: /models }]
+          resources:
+            requests: { cpu: 50m, memory: 32Mi }
+            limits: { memory: 64Mi }
+          securityContext:
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+      {{- end }}
+      {{- end }}
+      containers:
+        - name: {{ $name }}
+          image: {{ (ternary $root.Values.images.web $root.Values.images.api $web) | quote }}
+          imagePullPolicy: {{ $root.Values.images.pullPolicy }}
+          securityContext:
+            runAsUser: {{ if $web }}101{{ else }}1000{{ end }}
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          ports:
+            - name: http
+              containerPort: {{ if $web }}8080{{ else }}8000{{ end }}
+          resources:
+            {{- toYaml $spec.resources | nindent 12 }}
+          readinessProbe:
+            httpGet: { path: {{ if $web }}/healthz{{ else }}/readyz{{ end }}, port: http }
+            timeoutSeconds: 6
+          startupProbe:
+            httpGet: { path: {{ if $web }}/healthz{{ else }}/livez{{ end }}, port: http }
+            periodSeconds: 5
+            failureThreshold: 24
+          livenessProbe:
+            httpGet: { path: {{ if $web }}/healthz{{ else }}/livez{{ end }}, port: http }
+            timeoutSeconds: 3
+            failureThreshold: 6
+          {{- if not $web }}
+          env:
+            {{- include "minesafe.dsn" $root | nindent 12 }}
+            - name: MINESAFE_DEPLOYMENT_ROLE
+              value: {{ ternary "standalone" $name $edge | quote }}
+            - name: MINESAFE_SEED_PROTEUS
+              value: "false"
+            - name: MINESAFE_REQUIRE_AUTH
+              value: "true"
+            - name: MINESAFE_SECURE_COOKIE
+              value: {{ $root.Values.auth.secureCookie | quote }}
+            - name: CORS_ORIGINS
+              value: {{ join "," (concat (list (printf "https://%s" $root.Values.ingress.host)) $root.Values.auth.allowedOrigins) | quote }}
+            - name: MQTT_ENABLED
+              value: {{ $edge | quote }}
+            - name: MINESAFE_SYNC_RECEIVER
+              value: {{ $sync | quote }}
+            {{- if $dbCa }}
+            - name: PGSSLROOTCERT
+              value: /db-ca/ca.crt
+            {{- end }}
+            {{- if $cloudCa }}
+            - name: MINESAFE_CLOUD_CA_FILE
+              value: /cloud-ca/ca.crt
+            {{- end }}
+            {{- if or $sync (and $edge $root.Values.sync.cloudUrl) }}
+            - name: MINESAFE_SYNC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $root.Values.sync.secret }}
+                  key: key
+            {{- end }}
+            {{- if $edge }}
+            - name: MINESAFE_CLOUD_URL
+              value: {{ $root.Values.sync.cloudUrl | quote }}
+            - name: MQTT_HOST
+              value: {{ if $root.Values.mqtt.embedded.enabled }}{{ $root.Release.Name }}-mqtt{{ else }}{{ required "Configura mqtt.host o mqtt.embedded.enabled para Edge" $root.Values.mqtt.host | quote }}{{ end }}
+            - name: MQTT_PORT
+              value: {{ $root.Values.mqtt.port | quote }}
+            - name: MQTT_CLIENT_ID
+              value: {{ $root.Values.mqtt.clientId | quote }}
+            {{- with $root.Values.mqtt.secret }}
+            - name: MQTT_USERNAME
+              valueFrom: { secretKeyRef: { name: {{ . }}, key: username } }
+            - name: MQTT_PASSWORD
+              valueFrom: { secretKeyRef: { name: {{ . }}, key: password } }
+            {{- end }}
+            {{- if $mqttCa }}
+            - name: MQTT_CA_FILE
+              value: /mqtt-ca/ca.crt
+            {{- end }}
+            {{- end }}
+            {{- if $models }}
+            - name: MINESAFE_MODELS
+              value: /models/models.joblib
+            {{- end }}
+          {{- end }}
+          {{- if or $models $mqttCa $dbCa $cloudCa }}
+          volumeMounts:
+            {{- if $models }}
+            - { name: models, mountPath: /models, readOnly: true }
+            {{- end }}
+            {{- if $mqttCa }}
+            - { name: mqtt-ca, mountPath: /mqtt-ca, readOnly: true }
+            {{- end }}
+            {{- if $dbCa }}
+            - { name: db-ca, mountPath: /db-ca, readOnly: true }
+            {{- end }}
+            {{- if $cloudCa }}
+            - { name: cloud-ca, mountPath: /cloud-ca, readOnly: true }
+            {{- end }}
+          {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $root.Release.Name }}-{{ $name }}
+  labels:
+    {{- include "minesafe.selector" $labels | nindent 4 }}
+spec:
+  selector:
+    {{- include "minesafe.selector" $labels | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ if $web }}8080{{ else }}8000{{ end }}
+      targetPort: http
+{{- if and (not $singleton) (eq $root.Values.mode "cloud") }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ $root.Release.Name }}-{{ $name }}
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      {{- include "minesafe.selector" $labels | nindent 6 }}
+{{- end }}
+{{- if $hpa }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ $root.Release.Name }}-{{ $name }}
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: {{ $root.Release.Name }}-{{ $name }} }
+  minReplicas: {{ $spec.hpa.min }}
+  maxReplicas: {{ $spec.hpa.max }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: {{ $spec.hpa.cpu }} }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - { type: Pods, value: 2, periodSeconds: 30 }
+        - { type: Percent, value: 50, periodSeconds: 30 }
+      selectPolicy: Max
+    scaleDown:
+      stabilizationWindowSeconds: 600
+      policies:
+        - { type: Pods, value: 1, periodSeconds: 60 }
+{{- end }}
+{{- end }}

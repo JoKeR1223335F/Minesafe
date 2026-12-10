@@ -1,0 +1,202 @@
+<section class="card">
+  <div class="card-head">
+    <div class="grow">
+      <h3>Plano de la mina</h3>
+      <div class="card-sub">{{ store.external() ? 'Personal por zona asignada en el registro' : 'Ubicación simulada del personal por nivel' }}</div>
+    </div>
+    <span class="badge badge-outline">{{ workers().length }} trabajadores</span>
+  </div>
+  <div class="map-toolbar">
+    <div class="seg" aria-label="Nivel de la mina">
+      @for (item of levels; track item.id) {
+        <button type="button" [class.on]="level() === item.id" [attr.aria-pressed]="level() === item.id" (click)="setLevel(item.id)">−{{ item.depth }} m</button>
+      }
+    </div>
+    <div class="row wrap gap-2">
+      <button class="chip" [class.on]="showWorkers()" [attr.aria-pressed]="showWorkers()" type="button" (click)="showWorkers.set(!showWorkers())">
+        <app-icon name="workers" [size]="14" /> Personal
+      </button>
+      <button class="chip" [class.on]="onlyRisk()" [attr.aria-pressed]="onlyRisk()" type="button" (click)="onlyRisk.set(!onlyRisk())">Solo riesgo</button>
+      <button class="chip" type="button" [attr.aria-expanded]="optionsOpen()" aria-controls="map-options" (click)="optionsOpen.set(!optionsOpen())">
+        <app-icon name="sim" [size]="14" /> Opciones del plano
+      </button>
+    </div>
+  </div>
+
+  @if (optionsOpen()) {
+    <div class="map-options stack gap-3 mb-3" id="map-options">
+      <div class="row wrap gap-2">
+        <span class="small strong">Capas</span>
+        <button class="chip" type="button" [class.on]="showLabels()" [attr.aria-pressed]="showLabels()" (click)="showLabels.set(!showLabels())">Códigos</button>
+        <button class="chip" type="button" [class.on]="showRoutes()" [attr.aria-pressed]="showRoutes()" (click)="showRoutes.set(!showRoutes())">Rutas</button>
+        <button class="chip" type="button" [class.on]="showRefuges()" [attr.aria-pressed]="showRefuges()" (click)="showRefuges.set(!showRefuges())">Refugios</button>
+      </div>
+      <div class="field">
+        <label for="map-worker">Localizar trabajador</label>
+        <select id="map-worker" class="input" [value]="selectedWorkerId() ?? ''" (change)="locateWorker($event)">
+          <option value="">Seleccionar trabajador…</option>
+          @for (worker of store.workersOnSite(); track worker.id) {
+            <option [value]="worker.id">{{ worker.id }} · {{ worker.name }} · {{ worker.zoneId }}</option>
+          }
+        </select>
+      </div>
+      <div class="row wrap gap-2">
+        <button class="btn btn-secondary btn-sm" type="button" (click)="startEdit('route')" [disabled]="!store.canWrite()"><app-icon name="plus" [size]="13" /> Dibujar ruta</button>
+        <button class="btn btn-secondary btn-sm" type="button" (click)="startEdit('refuge')" [disabled]="!store.canWrite()"><app-icon name="pin" [size]="13" /> Añadir refugio</button>
+        <button class="btn btn-ghost btn-sm" type="button" [attr.aria-expanded]="managerOpen()" (click)="managerOpen.set(!managerOpen())">Gestionar rutas y refugios</button>
+      </div>
+    </div>
+  }
+
+  @if (editMode()) {
+    <form class="map-editor stack gap-3 mb-3" (submit)="$event.preventDefault(); saveDraft()">
+      <div>
+        <b>{{ editMode() === 'route' ? 'Trazar una ruta' : 'Ubicar un refugio' }}</b>
+        <p class="help" id="map-editor-help">
+          {{ editMode() === 'route' ? 'Marca los puntos del recorrido en orden.' : 'Marca la posición del refugio.' }}
+          Con teclado: enfoca el plano, mueve el cursor con las flechas y pulsa Enter para marcar.
+        </p>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="map-item-name">Nombre</label>
+          <input class="input" id="map-item-name" maxlength="80" [value]="draftName()" (input)="draftName.set(value($event))" />
+        </div>
+        @if (editMode() === 'refuge') {
+          <div class="field">
+            <label for="map-capacity">Capacidad (personas)</label>
+            <input class="input" id="map-capacity" type="number" min="1" max="1200" step="1" [value]="draftCapacity()" (input)="capacityChanged($event)" />
+          </div>
+        }
+      </div>
+      @if (draftError()) { <div class="form-error" role="alert">{{ draftError() }}</div> }
+      <div class="row wrap gap-2">
+        <span class="small grow" role="status">{{ draftPoints().length }} punto(s) marcados</span>
+        <button class="btn btn-secondary btn-sm" type="button" (click)="undoPoint()" [disabled]="!draftPoints().length">Deshacer punto</button>
+        <button class="btn btn-secondary btn-sm" type="button" (click)="cancelEdit()">Cancelar</button>
+        <button class="btn btn-primary btn-sm" type="submit" [disabled]="!store.canWrite()">{{ editMode() === 'route' ? 'Guardar ruta' : 'Guardar refugio' }}</button>
+      </div>
+    </form>
+  }
+
+  @if (evacuation()) {
+    <div class="map-evac mb-3" role="status">EVACUACIÓN EN CURSO · {{ evacuatedCount() }} de {{ workers().length }} trabajadores en la salida.</div>
+  }
+
+  <div class="map-frame map-viewport">
+    <svg #canvas class="map-svg" [class.editing]="editMode()" viewBox="0 0 810 430" role="group"
+      aria-label="Plano interactivo de la mina" tabindex="0" [attr.aria-describedby]="editMode() ? 'map-editor-help' : null"
+      (click)="onMapClick($event)" (keydown)="onMapKey($event)">
+      <title>Plano esquemático · {{ levels[level() - 1].name }}</title>
+      <defs>
+        <marker id="route-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10z" fill="var(--color-ok)"></path>
+        </marker>
+      </defs>
+      <rect x="0" y="0" width="810" height="430" fill="#fbfcff"></rect>
+      <rect x="20" y="200" width="770" height="22" rx="8" fill="var(--color-neutral-200)"></rect>
+      <line x1="24" y1="211" x2="786" y2="211" stroke="var(--color-neutral-400)" stroke-width="2" stroke-dasharray="8 7"></line>
+      @for (zone of zones(); track zone.id) {
+        <line [attr.x1]="zone.x + zone.w / 2" [attr.x2]="zone.x + zone.w / 2" [attr.y1]="zone.y < 200 ? zone.y + zone.h : 222" [attr.y2]="zone.y < 200 ? 200 : zone.y" stroke="var(--color-neutral-200)" stroke-width="18"></line>
+        <g class="map-zone" [class.dimmed]="onlyRisk() && store.zoneRisk(zone) <= 0" role="button" [attr.tabindex]="editMode() ? -1 : 0"
+          [attr.aria-label]="zone.id + ' · ' + zone.name + ' · ' + riskLabel(store.zoneRisk(zone))" [attr.aria-pressed]="zone.id === selectedZoneId()"
+          (click)="selectZone(zone, $event)" (keydown.enter)="selectZone(zone, $event)" (keydown.space)="selectZone(zone, $event)">
+          <rect [attr.x]="zone.x" [attr.y]="zone.y" [attr.width]="zone.w" [attr.height]="zone.h" rx="14"
+            [attr.fill]="zoneFill(zone)" [attr.stroke]="zoneStroke(zone)" [attr.stroke-width]="selectedZoneId() === zone.id ? 3 : 1.4"></rect>
+          <text [attr.x]="zone.x + 14" [attr.y]="zone.y + 24" class="zone-code">{{ zone.id }}{{ zone.restricted ? ' · RESTRINGIDA' : '' }}</text>
+          <text [attr.x]="zone.x + 14" [attr.y]="zone.y + 41" class="zone-name">{{ zone.name }}</text>
+          <text [attr.x]="zone.x + 14" [attr.y]="zone.y + 58" class="zone-reading">O₂ {{ store.formatNumber(zone.reading.o2, 1) }} % · CO {{ store.formatNumber(zone.reading.co) }} ppm</text>
+          <text [attr.x]="zone.x + 14" [attr.y]="zone.y + zone.h - 12" class="zone-reading">
+            {{ zone.unknownSubstance ? 'SUSTANCIA NO IDENTIFICADA' : store.zoneWorkers(zone.id).length + ' trabajador(es) · ' + riskLabel(store.zoneRisk(zone)) }}
+          </text>
+        </g>
+      }
+      @if (showRoutes()) {
+        @for (route of routes(); track route.id) {
+          @if (route.enabled) {
+            <path class="route-path" [attr.d]="path(route.points)" marker-end="url(#route-arrow)">
+              <title>{{ route.name }}</title>
+            </path>
+          }
+        }
+      }
+      <rect x="1" y="194" width="46" height="34" rx="6" fill="var(--ms-primary)"></rect>
+      <text x="24" y="215" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">SALIDA</text>
+      @if (showRefuges()) {
+        @for (refuge of refuges(); track refuge.id) {
+          <g class="refuge-marker">
+            <title>{{ refuge.name }} · {{ refuge.capacity }} personas</title>
+            <rect [attr.x]="refuge.point.x - 13" [attr.y]="refuge.point.y - 13" width="26" height="26" rx="7" fill="#fff" stroke="var(--ms-primary)" stroke-width="2"></rect>
+            <path [attr.d]="'M' + (refuge.point.x - 6) + ' ' + refuge.point.y + 'h12M' + refuge.point.x + ' ' + (refuge.point.y - 6) + 'v12'" stroke="var(--ms-primary)" stroke-width="3"></path>
+            <text [attr.x]="refuge.point.x" [attr.y]="refuge.point.y + 25" text-anchor="middle" class="map-label">{{ refuge.capacity }} pers.</text>
+          </g>
+        }
+      }
+      <path [attr.d]="path(draftPoints())" class="draft-path"></path>
+      @for (point of draftPoints(); track $index) {
+        <circle [attr.cx]="point.x" [attr.cy]="point.y" r="5" fill="var(--ms-primary)" stroke="#fff" stroke-width="2"></circle>
+      }
+      @for (worker of visibleWorkers(); track worker.id) {
+        <g class="map-worker" role="button" [attr.tabindex]="editMode() ? -1 : 0"
+          [attr.aria-label]="worker.id + ' · ' + worker.name" [attr.aria-pressed]="selectedWorkerId() === worker.id"
+          (click)="selectWorker(worker, $event)" (keydown.enter)="selectWorker(worker, $event)" (keydown.space)="selectWorker(worker, $event)">
+          <title>{{ worker.name }} · {{ worker.evacuated ? 'En la salida' : riskLabel(store.workerRisk(worker)) }}</title>
+          <circle [attr.cx]="worker.x" [attr.cy]="worker.y" r="15" fill="transparent"></circle>
+          @if (store.workerRisk(worker) === 2) {
+            <circle [attr.cx]="worker.x" [attr.cy]="worker.y" r="10" fill="var(--color-accent)" opacity="0.2" class="pulse-critical"></circle>
+          }
+          @if (selectedWorkerId() === worker.id) {
+            <circle [attr.cx]="worker.x" [attr.cy]="worker.y" r="13" fill="#fff" stroke="var(--ms-primary)" stroke-width="2"></circle>
+          }
+          <circle [attr.cx]="worker.x" [attr.cy]="worker.y" r="8" [attr.fill]="workerColor(worker)" stroke="#fff" stroke-width="2"></circle>
+          <text [attr.x]="worker.x" [attr.y]="worker.y + 2.5" font-size="6.5" font-weight="700" fill="#fff" text-anchor="middle">{{ workerMarker(worker) }}</text>
+          @if (showLabels()) {
+            <text [attr.x]="worker.x + 13" [attr.y]="worker.y - 12" class="map-label">{{ worker.id.slice(0, 8) }}</text>
+          }
+        </g>
+      }
+      @if (editMode()) {
+        <g class="map-cursor" aria-hidden="true">
+          <circle [attr.cx]="cursor().x" [attr.cy]="cursor().y" r="10" fill="none" stroke="var(--ms-primary)" stroke-width="2"></circle>
+          <path [attr.d]="'M' + (cursor().x - 16) + ' ' + cursor().y + 'h32M' + cursor().x + ' ' + (cursor().y - 16) + 'v32'" stroke="var(--ms-primary)" stroke-width="1.5"></path>
+        </g>
+      }
+    </svg>
+  </div>
+  <div class="map-legend mt-3">
+    <span><i style="background: var(--color-ok)"></i>Estable</span>
+    <span><i style="background: var(--color-warn)"></i>Precaución</span>
+    <span><i style="background: var(--color-accent)"></i>Crítico</span>
+    <span><i style="background: var(--color-neutral-500)"></i>Sin comunicación</span>
+    <span><i class="route-key"></i>Ruta</span>
+    <span><i class="refuge-key"></i>Refugio</span>
+  </div>
+  <p class="help mt-2">Selecciona una zona o un trabajador para consultar su detalle. En pantallas pequeñas puedes desplazar el plano horizontalmente.</p>
+  @if (onlyRisk() && !visibleWorkers().length) {
+    <p class="notice notice-info mt-3" role="status">No hay trabajadores visibles en riesgo en este nivel.</p>
+  }
+
+  @if (managerOpen()) {
+    <div class="map-manager mt-4">
+      <div class="row between gap-2 mb-3">
+        <h4>Rutas y refugios · −{{ levels[level() - 1].depth }} m</h4>
+        <button class="btn btn-ghost btn-sm" type="button" (click)="managerOpen.set(false)">Cerrar</button>
+      </div>
+      @for (route of routes(); track route.id) {
+        <div class="map-list-item">
+          <app-icon name="map" [size]="17" />
+          <div class="grow"><b>{{ route.name }}</b><div class="help">{{ route.points.length }} puntos · {{ route.enabled ? 'Habilitada' : 'Deshabilitada' }}</div></div>
+          <button class="btn btn-secondary btn-sm" type="button" (click)="store.toggleMapRoute(route.id)" [disabled]="!store.canWrite()" [attr.aria-label]="(route.enabled ? 'Deshabilitar ' : 'Habilitar ') + route.name">{{ route.enabled ? 'Deshabilitar' : 'Habilitar' }}</button>
+          <button class="btn btn-danger btn-icon" type="button" (click)="store.removeMapItem('route', route.id)" [disabled]="!store.canWrite()" [attr.aria-label]="'Eliminar ruta ' + route.name"><app-icon name="trash" [size]="14" /></button>
+        </div>
+      } @empty { <p class="help">Sin rutas registradas en este nivel.</p> }
+      @for (refuge of refuges(); track refuge.id) {
+        <div class="map-list-item">
+          <app-icon name="shield" [size]="17" />
+          <div class="grow"><b>{{ refuge.name }}</b><div class="help">Capacidad: {{ refuge.capacity }} personas</div></div>
+          <button class="btn btn-danger btn-icon" type="button" (click)="store.removeMapItem('refuge', refuge.id)" [disabled]="!store.canWrite()" [attr.aria-label]="'Eliminar refugio ' + refuge.name"><app-icon name="trash" [size]="14" /></button>
+        </div>
+      } @empty { <p class="help mt-2">Sin refugios registrados en este nivel.</p> }
+    </div>
+  }
+</section>
